@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+# Proyectos de práctica: cada quien crea los suyos
+practica/*
+!practica/README.md
