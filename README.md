@@ -10,6 +10,11 @@ Se trabaja con dos tipos de modelo:
 
 No hace falta saber de inteligencia artificial. Hace falta saber programar un poco en Python y usar la terminal.
 
+## Leerlo como página
+
+Abre `index.html` en el navegador: tiene todas las lecciones, **narración guiada** (te lee la página en voz alta),
+música de fondo opcional y un temporizador de estudio. Funciona sin internet.
+
 ## La idea en una frase
 
 Un agente es un modelo de lenguaje al que se le dan **herramientas** (leer archivos, escribir, ejecutar pruebas)

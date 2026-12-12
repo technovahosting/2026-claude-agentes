@@ -1,0 +1,2959 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentes para desarrollar software</title>
+<style>
+:root {
+  --fondo: #f6f7f9; --papel: #ffffff; --texto: #1c2430; --suave: #5b6675;
+  --borde: #dfe3ea; --acento: #2f5fd0; --acento-suave: #e8eefc; --codigo: #f0f2f6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #12161c; --papel: #1a2029; --texto: #e4e8ee; --suave: #9aa5b4;
+    --borde: #2c3542; --acento: #8fb0ff; --acento-suave: #232f47; --codigo: #232a35;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto);
+  font: 17px/1.65 "Segoe UI", system-ui, sans-serif; }
+.marco { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+nav { background: var(--papel); border-right: 1px solid var(--borde); padding: 28px 16px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+nav .marca { font-weight: 700; font-size: 18px; line-height: 1.3; margin: 0 8px 20px; }
+nav .marca small { display: block; font-weight: 400; color: var(--suave); font-size: 13px; margin-top: 4px; }
+.enlaces a { display: block; padding: 9px 12px; margin-bottom: 2px; border-radius: 8px;
+  color: var(--texto); text-decoration: none; font-size: 15.5px; }
+.enlaces a:hover { background: var(--acento-suave); }
+.enlaces a.activo { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
+.barra { margin: 22px 8px 0; font-size: 13px; color: var(--suave); }
+.barra div { height: 8px; background: var(--borde); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+.barra i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .3s; }
+main { padding: 40px 48px 80px; }
+section { max-width: 820px; margin: 0 auto; }
+.js section { display: none; }
+.js section.visible { display: block; }
+h1 { font-size: 30px; line-height: 1.25; margin: 0 0 20px; text-wrap: balance; }
+h2 { font-size: 22px; margin: 40px 0 12px; padding-top: 20px; border-top: 1px solid var(--borde); }
+h3 { font-size: 18px; margin: 28px 0 8px; }
+a { color: var(--acento); overflow-wrap: anywhere; }
+code { font: 14.5px/1.5 Consolas, "Cascadia Mono", monospace; background: var(--codigo);
+  padding: 2px 6px; border-radius: 5px; }
+pre { background: var(--codigo); border: 1px solid var(--borde); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+.tabla { overflow-x: auto; margin: 16px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--borde); }
+th { color: var(--suave); font-weight: 600; font-size: 13.5px; text-transform: uppercase; letter-spacing: .04em; }
+blockquote { margin: 16px 0; padding: 4px 18px; border-left: 4px solid var(--acento);
+  background: var(--acento-suave); border-radius: 0 8px 8px 0; }
+img { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--borde); margin: 8px 0; }
+hr { border: 0; border-top: 1px solid var(--borde); margin: 32px 0; }
+li { margin: 4px 0; }
+li.tarea { list-style: none; margin-left: -22px; }
+li.tarea label { display: flex; gap: 10px; align-items: baseline; cursor: pointer; }
+li.tarea input { width: 17px; height: 17px; accent-color: var(--acento); flex: none; translate: 0 2px; }
+li.tarea input:checked + span { color: var(--suave); text-decoration: line-through; }
+.orden { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.orden code { padding: 8px 12px; }
+.opciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 8px 8px; }
+.narra { margin: 0 8px 18px; padding-bottom: 18px; border-bottom: 1px solid var(--borde); }
+.narra > button { width: 100%; padding: 9px 14px; font-weight: 600; border-color: var(--acento); color: var(--acento); }
+#estudio-caja { margin: 0 8px 12px; padding: 10px; border: 1px solid var(--borde); border-radius: 10px; background: var(--fondo); }
+#estudio-meta, #estudio-largo { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--borde);
+  border-radius: 7px; background: var(--papel); color: var(--texto); }
+#estudio-meta { width: 100%; }
+.estudio-fila { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; margin-top: 8px; }
+#estudio-reloj { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+#estudio-fase { font-size: 13.5px; color: var(--suave); }
+#estudio-accion { border-color: var(--acento); color: var(--acento); font-weight: 600; }
+#estudio-consejo { margin: 8px 0 0; font-size: 13.5px; line-height: 1.4; }
+#estudio-cuenta { margin: 4px 0 0; font-size: 12.5px; color: var(--suave); }
+#musica-caja { margin: 0 8px 8px; }
+#musica-cual { width: 100%; padding: 6px 8px; font: inherit; font-size: 14px;
+  border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
+#musica-credito { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--suave); }
+#musica-yt iframe { display: block; width: 100%; height: 200px; margin-top: 8px; border: 0; border-radius: 8px; }
+#musica-vol { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+#musica-vol button { padding: 7px 12px; }
+#musica-nivel { flex: 1; text-align: center; font-size: 13.5px; color: var(--suave); font-variant-numeric: tabular-nums; }
+#musica-nivel::before { content: "Volumen "; }
+#voz-cual { width: calc(100% - 16px); margin: 0 8px 8px; padding: 6px 8px; font: inherit; font-size: 14px;
+  border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
+.ico { width: 18px; height: 18px; flex: none; fill: currentColor; }
+[hidden] { display: none !important; }
+.narra > button.elegido { background: var(--acento-suave); }
+.narra > div { display: flex; gap: 6px; margin-top: 8px; }
+.narra > div button { padding: 7px 10px; }
+#narra-pausa { flex: 1; }
+button:disabled { opacity: .45; cursor: default; }
+.leyendo { background: var(--acento-suave); box-shadow: 0 0 0 6px var(--acento-suave); border-radius: 4px; }
+#musica.elegido, #voz.elegido, #estudio.elegido, #narra-pausa.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 7px; cursor: pointer;
+  border: 1px solid var(--borde); background: var(--papel); color: var(--texto); }
+button:hover { border-color: var(--acento); color: var(--acento); }
+details { margin: 10px 0 8px; }
+summary { cursor: pointer; color: var(--suave); }
+textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
+  border: 1px solid var(--borde); background: var(--papel); color: var(--texto); }
+.nota { color: var(--suave); font-size: 15px; }
+@media (max-width: 800px) {
+  /* Celular: menú compacto y fijo arriba, secciones en una fila deslizable, narración fija abajo. */
+  body { font-size: 16px; }
+  .marco { display: block; }
+  nav { position: sticky; top: 0; z-index: 6; height: auto; overflow: visible; padding: 8px 12px 6px;
+    border-right: 0; border-bottom: 1px solid var(--borde); }
+  .cabeza { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  nav .marca { margin: 0; font-size: 16px; }
+  nav .marca small { display: none; }
+  .opciones { margin: 0; flex-wrap: nowrap; }
+  .opciones button { padding: 5px 9px; font-size: 13px; white-space: nowrap; }
+  .enlaces { display: flex; gap: 6px; overflow-x: auto; margin: 8px -12px 0; padding: 0 12px 4px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .enlaces::-webkit-scrollbar { display: none; }
+  .enlaces a { flex: none; margin: 0; padding: 6px 12px; font-size: 14.5px; white-space: nowrap;
+    border: 1px solid var(--borde); border-radius: 999px; }
+  .enlaces a.activo { border-color: var(--acento); }
+  .barra { margin: 4px 0 0; font-size: 0; }
+  .barra span { display: none; }
+  .barra div { height: 4px; margin-top: 0; }
+  .narra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; margin: 0;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); display: flex; gap: 6px; align-items: center;
+    background: var(--papel); border-top: 1px solid var(--borde); border-bottom: 0; }
+  .narra > button { flex: 1; width: auto; min-height: 44px; padding: 9px 6px; font-size: 13.5px; white-space: nowrap; }
+  .narra > div { margin-top: 0; flex-wrap: nowrap; }
+  .narra > div button { flex: none; min-width: 46px; min-height: 44px; padding: 9px 10px; }
+  .narra .ico { width: 22px; height: 22px; }
+  /* Música en una sola fila: lista, menos, porcentaje, más. El crédito va debajo, en pequeño. */
+  #musica-caja { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 6px 0 0; }
+  #musica-cual { flex: 1; width: auto; min-width: 0; height: 36px; padding: 4px 6px; }
+  #musica-vol { flex: none; gap: 2px; margin: 0; }
+  #musica-vol button { min-width: 36px; min-height: 36px; padding: 4px; }
+  #musica-nivel { flex: none; min-width: 40px; font-size: 13px; }
+  #musica-nivel::before { content: none; }
+  #voz-cual { width: 100%; height: 36px; margin: 6px 0 0; padding: 4px 6px; }
+  nav .marca { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #estudio-caja { margin: 6px 0 0; padding: 8px; }
+  #estudio-meta, #estudio-largo { font-size: 16px; }
+  #estudio-reloj { font-size: 22px; }
+  #estudio-consejo { margin-top: 6px; }
+  .estudio-fila { margin-top: 6px; }
+  .estudio-fila button { min-height: 36px; }
+  #musica-credito { flex-basis: 100%; margin: 0; font-size: 11.5px; line-height: 1.3; }
+  /* El video queda flotando sobre la barra de narración, sin tapar el texto. */
+  #musica-yt { position: fixed; right: 10px; bottom: calc(68px + env(safe-area-inset-bottom)); width: 200px; z-index: 6; }
+  #musica-yt iframe { height: 120px; margin: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, .35); }
+  .opciones button { min-height: 36px; }
+  .narra .largo { display: none; }
+  main { padding: 20px 14px 90px; }
+  section { scroll-margin-top: 120px; }
+  .leyendo, .lab { scroll-margin-top: 110px; scroll-margin-bottom: 80px; }
+  h1 { font-size: 24px; margin-bottom: 14px; }
+  h2 { font-size: 19.5px; margin-top: 30px; padding-top: 16px; }
+  h3 { font-size: 17px; }
+  ul, ol { padding-left: 22px; }
+  pre { padding: 12px; font-size: 13px; }
+  th, td { padding: 8px 8px; }
+  table { font-size: 14.5px; min-width: 460px; }
+  /* Los gráficos no se encogen hasta ser ilegibles: se deslizan de lado. */
+  p:has(> img) { overflow-x: auto; }
+  p > img { min-width: 560px; }
+}
+@media (max-width: 480px) {
+  /* Teléfono: los botones de arriba van solo con icono; el de estudio muestra el tiempo cuando corre. */
+  #musica .txt, #voz .txt, #estudio.quieto .txt { display: none; }
+  .opciones button { min-width: 40px; }
+}
+@media print { nav { display: none; } .marco { display: block; } .js section { display: block; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></symbol>
+  <symbol id="i-atras" viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/></symbol>
+  <symbol id="i-adelante" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></symbol>
+  <symbol id="i-nota" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></symbol>
+  <symbol id="i-voz" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></symbol>
+</svg>
+<div class="marco">
+<nav>
+  <div class="cabeza">
+    <div class="marca">Agentes para desarrollo<small>Curso práctico, con control humano</small></div>
+    <div class="opciones">
+      <button id="musica" type="button" aria-pressed="false" title="Música de fondo"><svg class="ico" aria-hidden="true"><use href="#i-nota"/></svg><span class="txt">Música</span></button>
+      <button id="voz" type="button" aria-pressed="false" title="Voz del navegador para la narración"><svg class="ico" aria-hidden="true"><use href="#i-voz"/></svg><span class="txt">Voz</span></button>
+      <button id="estudio" class="quieto" type="button" aria-expanded="false" title="Temporizador de estudio"><svg class="ico" aria-hidden="true"><use href="#i-reloj"/></svg><span class="txt">Estudiar</span></button>
+    </div>
+  </div>
+  <div id="estudio-caja" hidden>
+    <input id="estudio-meta" type="text" maxlength="120" placeholder="Meta de este bloque" aria-label="Meta de este bloque de estudio">
+    <div class="estudio-fila"><span id="estudio-reloj">20:00</span><span id="estudio-fase">Listo para empezar</span></div>
+    <div class="estudio-fila">
+      <button id="estudio-accion" type="button">Empezar</button>
+      <button id="estudio-parar" type="button" hidden>Terminar</button>
+      <select id="estudio-largo" aria-label="Duración del bloque" title="Duración del bloque">
+        <option value="10">10 min</option><option value="20" selected>20 min</option><option value="25">25 min</option>
+      </select>
+    </div>
+    <p id="estudio-consejo" aria-live="polite"></p>
+    <p id="estudio-cuenta"></p>
+  </div>
+  <div id="musica-caja" hidden>
+    <select id="musica-cual" aria-label="Elegir música" title="Elegir música">
+      <option value="libre">Pistas tranquilas (sin internet)</option>
+      <option value="compuesta">Música generada por la página</option>
+      <option value="youtube">YouTube: mezcla para concentrarse</option>
+    </select>
+    <div id="musica-vol" hidden>
+      <button id="musica-menos" type="button" title="Bajar el volumen de la música" aria-label="Bajar el volumen de la música"><svg class="ico" aria-hidden="true"><use href="#i-menos"/></svg></button>
+      <span id="musica-nivel" aria-live="polite" title="Volumen de la música">60%</span>
+      <button id="musica-mas" type="button" title="Subir el volumen de la música" aria-label="Subir el volumen de la música"><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg></button>
+    </div>
+    <p id="musica-credito"></p>
+    <div id="musica-yt" hidden></div>
+  </div>
+  <select id="voz-cual" hidden aria-label="Elegir voz" title="Elegir voz"></select>
+  <div class="narra">
+    <button id="narrar" type="button" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span class="txt">Narración guiada</span></button>
+    <div>
+      <button id="narra-atras" type="button" title="Volver al párrafo anterior" aria-label="Atrás"><svg class="ico" aria-hidden="true"><use href="#i-atras"/></svg></button>
+      <button id="narra-pausa" type="button" aria-pressed="false" aria-label="Pausa" title="Pausar y continuar desde el mismo párrafo"><svg class="ico" aria-hidden="true"><use href="#i-pausa"/></svg><span class="txt largo">Pausa</span></button>
+      <button id="narra-adelante" type="button" title="Saltar al párrafo siguiente" aria-label="Adelante"><svg class="ico" aria-hidden="true"><use href="#i-adelante"/></svg></button>
+    </div>
+  </div>
+  <div class="enlaces">
+  <a href="#inicio">Inicio</a>
+  <a href="#leccion1">1 · Qué es un agente</a>
+  <a href="#leccion2">2 · El modelo local</a>
+  <a href="#leccion3">3 · Capacitar al agente</a>
+  <a href="#leccion4">4 · Requisitos</a>
+  <a href="#leccion5">5 · Diseño</a>
+  <a href="#leccion6">6 · Implementación</a>
+  <a href="#leccion7">7 · Pruebas</a>
+  <a href="#leccion8">8 · Control y seguimiento</a>
+  <a href="#roles">Roles</a>
+  <a href="#plantillas">Plantillas</a>
+  <a href="#practica">Prácticas</a>
+  <a href="#codigo">Código del agente</a>
+  <a href="#progreso">Progreso</a>
+  </div>
+  <div class="barra">Avance: <span id="avance">0 de 9 pasos</span><div><i id="barra"></i></div></div>
+</nav>
+<main>
+<section id="inicio">
+<h1>Curso: agentes para desarrollar software, con control</h1>
+<p>Curso práctico en español para aprender a usar <strong>agentes de IA</strong> en el desarrollo de software:
+desde la toma de requisitos hasta las pruebas, <strong>sin perder el control</strong> de lo que hacen.</p>
+<p>Se trabaja con dos tipos de modelo:</p>
+<ul>
+<li>un <strong>modelo local</strong>, que corre en tu propia computadora (gratis, privado, más limitado);</li>
+<li><strong>Claude</strong> (Claude Code), para comparar y para las tareas que al modelo local le quedan grandes.</li>
+</ul>
+<p>No hace falta saber de inteligencia artificial. Hace falta saber programar un poco en Python y usar la terminal.</p>
+<h2>Leerlo como página</h2>
+<p>Abre <code>index.html</code> en el navegador: tiene todas las lecciones, <strong>narración guiada</strong> (te lee la página en voz alta),
+música de fondo opcional y un temporizador de estudio. Funciona sin internet.</p>
+<h2>La idea en una frase</h2>
+<p>Un agente es un modelo de lenguaje al que se le dan <strong>herramientas</strong> (leer archivos, escribir, ejecutar pruebas)
+y un <strong>rol</strong>. El curso enseña a <em>capacitarlo</em> para cada fase del desarrollo y a <em>controlarlo</em> en cada paso.</p>
+<pre><code>pedido → [analista] → requisitos → [diseñador] → diseño → [programador] → código → [probador] → informe
+              ↑ tú apruebas           ↑ tú apruebas            ↑ tú apruebas           ↑ tú apruebas
+</code></pre>
+<h2>Lecciones</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Lección</th>
+<th>Qué aprendes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="#leccion1">Qué es un agente</a></td>
+<td>Modelo, herramientas, ciclo y por qué hace falta control</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="#leccion2">El modelo local</a></td>
+<td>Instalarlo, elegirlo, probarlo y conocer sus límites</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="#leccion3">Capacitar al agente</a></td>
+<td>Roles, ejemplos y contexto: cómo se le enseña un trabajo</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="#leccion4">Requisitos</a></td>
+<td>El analista: preguntar antes de construir</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="#leccion5">Diseño</a></td>
+<td>El diseñador: decidir cómo, antes de programar</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="#leccion6">Implementación</a></td>
+<td>El programador: escribir código paso a paso</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="#leccion7">Pruebas</a></td>
+<td>El probador: comprobar, no confiar</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="#leccion8">Control y seguimiento</a></td>
+<td>Aprobaciones, permisos, bitácora, tablero y métricas</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lleva tu avance en <a href="#progreso">progreso.md</a>. Las prácticas están en <a href="#practica">practica/</a>.</p>
+<h2>Qué hay en el repositorio</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Carpeta</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agente/agente.py</code></td>
+<td>Un agente mínimo (unas 170 líneas) para leerlo entero y entender cómo funciona</td>
+</tr>
+<tr>
+<td><code>agente/flujo.py</code></td>
+<td>El flujo completo por fases, con aprobación humana entre una y otra</td>
+</tr>
+<tr>
+<td><code>agente/prueba_agente.py</code></td>
+<td>Pruebas del agente con un modelo de mentira (no necesitan modelo ni internet)</td>
+</tr>
+<tr>
+<td><code>roles/</code></td>
+<td>Las instrucciones de cada rol: analista, diseñador, programador y probador</td>
+</tr>
+<tr>
+<td><code>plantillas/</code></td>
+<td>Listas de revisión para aprobar cada fase y una plantilla de pedido</td>
+</tr>
+<tr>
+<td><code>practica/</code></td>
+<td>Los ejercicios y la carpeta donde se crean tus proyectos de práctica</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Empezar en 10 minutos</h2>
+<pre><code>python agente/prueba_agente.py
+</code></pre>
+<p>Si termina en <code>OK</code>, el agente funciona en tu equipo (todavía sin modelo). Después:</p>
+<ol>
+<li>Lee la <a href="#leccion1">lección 1</a>.</li>
+<li>Instala el modelo local con la <a href="#leccion2">lección 2</a>.</li>
+<li>Ejecuta tu primer flujo completo:</li>
+</ol>
+<pre><code>python agente/flujo.py practica/tareas &quot;Quiero un programa de consola para llevar mi lista de tareas&quot;
+</code></pre>
+<h2>Estado</h2>
+<p>Primera versión (2026-12-12). El código está probado con un modelo simulado. Las lecciones 4 a 7 se completan
+con lo que salga de las prácticas reales con el modelo local.</p>
+</section>
+<section id="leccion1">
+<h1>1. Qué es un agente</h1>
+<h2>Modelo y agente no son lo mismo</h2>
+<ul>
+<li>Un <strong>modelo de lenguaje</strong> recibe texto y devuelve texto. Nada más. No lee tus archivos ni ejecuta nada.</li>
+<li>Un <strong>agente</strong> es un programa que usa un modelo y además le da <strong>herramientas</strong>: leer un archivo,
+  escribir un archivo, ejecutar las pruebas.</li>
+<li>El modelo decide qué herramienta usar. El programa la ejecuta y le devuelve el resultado.</li>
+</ul>
+<p>Es como la diferencia entre un asesor al que le preguntas por teléfono y un empleado que tiene llaves de la oficina.</p>
+<h2>El ciclo</h2>
+<p>Todo agente, grande o pequeño, repite lo mismo:</p>
+<ol>
+<li><strong>Pensar</strong>: el modelo lee la tarea y lo que ha pasado hasta ahora.</li>
+<li><strong>Actuar</strong>: pide usar una herramienta. Por ejemplo: «leer <code>calculadora.py</code>».</li>
+<li><strong>Observar</strong>: el programa ejecuta la herramienta y le devuelve el resultado.</li>
+<li>Vuelve al paso 1, hasta que el modelo responde sin pedir herramientas. Esa es la respuesta final.</li>
+</ol>
+<p>Este ciclo está en <code>agente/agente.py</code>, en la función <code>trabajar</code>. Son unas 30 líneas. <strong>Léelas ahora.</strong></p>
+<h2>Las cuatro piezas</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Qué es</th>
+<th>Dónde está en este curso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modelo</td>
+<td>El que «piensa»</td>
+<td>Ollama en tu equipo (lección 2)</td>
+</tr>
+<tr>
+<td>Instrucciones</td>
+<td>Qué trabajo hace y cómo</td>
+<td><code>roles/*.md</code> (lección 3)</td>
+</tr>
+<tr>
+<td>Herramientas</td>
+<td>Lo que puede hacer</td>
+<td><code>listar</code>, <code>leer_archivo</code>, <code>escribir_archivo</code>, <code>ejecutar_pruebas</code></td>
+</tr>
+<tr>
+<td>Control</td>
+<td>Lo que no puede hacer sin ti</td>
+<td>Permisos, aprobaciones, límite de pasos, bitácora (lección 8)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Por qué hace falta control</h2>
+<p>Un modelo se equivoca con mucha seguridad. Puede:</p>
+<ul>
+<li>inventar una función que no existe;</li>
+<li>decir «las pruebas pasan» sin haberlas ejecutado;</li>
+<li>hacer más de lo que se le pidió;</li>
+<li>dar vueltas repitiendo el mismo paso.</li>
+</ul>
+<p>Si solo conversas con él, un error es una frase equivocada. Si tiene herramientas, un error es un archivo
+borrado o un cambio que nadie pidió. <strong>Cuanto más puede hacer el agente, más control necesita.</strong></p>
+<p>Por eso el agente de este curso:</p>
+<ul>
+<li>solo trabaja dentro de la carpeta del proyecto;</li>
+<li>cada rol tiene solo las herramientas que necesita (el analista no puede escribir código);</li>
+<li>pide permiso antes de escribir cada archivo;</li>
+<li>se detiene a los 20 pasos;</li>
+<li>anota todo lo que hace en <code>bitacora.jsonl</code>.</li>
+</ul>
+<h2>Práctica</h2>
+<ol>
+<li>Ejecuta <code>python agente/prueba_agente.py</code>. Debe terminar en <code>OK</code>.</li>
+<li>Abre <code>agente/prueba_agente.py</code> y lee <code>test_no_sale_del_proyecto</code>. ¿Qué intenta hacer el modelo y qué se lo impide?</li>
+<li>Sin mirar: escribe en un papel los cuatro pasos del ciclo. Luego compara con la función <code>trabajar</code>.</li>
+</ol>
+<h2>Comprueba que lo entendiste</h2>
+<ul>
+<li>¿Quién ejecuta la herramienta: el modelo o el programa?</li>
+<li>¿Cómo sabe el programa que el agente terminó?</li>
+<li>¿Por qué el analista no tiene la herramienta <code>escribir_archivo</code>?</li>
+</ul>
+<p>Siguiente: <a href="#leccion2">2. El modelo local</a></p>
+</section>
+<section id="leccion2">
+<h1>2. El modelo local</h1>
+<p>Un modelo local es un modelo de lenguaje que corre en tu computadora. No envía nada a internet.</p>
+<h2>Por qué usar uno</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>A favor</th>
+<th>En contra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Privado: el código y los datos no salen del equipo</td>
+<td>Es menos capaz que un modelo grande como Claude</td>
+</tr>
+<tr>
+<td>Gratis: no se paga por uso</td>
+<td>Es lento si no hay tarjeta gráfica</td>
+</tr>
+<tr>
+<td>Funciona sin internet</td>
+<td>Recuerda menos texto a la vez (contexto pequeño)</td>
+</tr>
+<tr>
+<td>Sirve para aprender: se ve todo lo que pasa</td>
+<td>Se equivoca más al usar herramientas</td>
+</tr>
+</tbody>
+</table></div>
+<p>La idea del curso no es reemplazar a Claude. Es <strong>saber qué tarea va a cada uno</strong> (ver el final de esta lección).</p>
+<h2>Qué modelo cabe en tu equipo</h2>
+<p>Un modelo se mide en miles de millones de parámetros (7B = 7 mil millones). Más grande = más capaz y más pesado.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Memoria RAM</th>
+<th>Sin tarjeta gráfica</th>
+<th>Qué esperar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8 GB</td>
+<td>modelos de 1B a 3B</td>
+<td>Solo tareas muy simples</td>
+</tr>
+<tr>
+<td>16 GB</td>
+<td>modelos de 3B a 7B</td>
+<td>Funciona, pero lento: varios segundos por frase</td>
+</tr>
+<tr>
+<td>32 GB o tarjeta gráfica de 8 GB o más</td>
+<td>modelos de 7B a 14B</td>
+<td>Uso cómodo</td>
+</tr>
+</tbody>
+</table></div>
+<p>Regla práctica: el archivo del modelo debe ocupar bastante menos que tu memoria libre.
+Un modelo de 7B ocupa unos 5 GB.</p>
+<h2>Instalar Ollama</h2>
+<p>Ollama es el programa que descarga y ejecuta modelos locales. Es el más simple para empezar.</p>
+<ol>
+<li>Descárgalo de https://ollama.com e instálalo. En Windows también sirve: <code>winget install Ollama.Ollama</code>.</li>
+<li>Abre una terminal nueva y comprueba: <code>ollama --version</code>.</li>
+<li>Descarga un modelo para programar. Ejemplo:</li>
+</ol>
+<pre><code>ollama pull qwen2.5-coder:7b
+</code></pre>
+<ol start="4">
+<li>Pruébalo conversando: <code>ollama run qwen2.5-coder:7b</code>. Escribe una pregunta. Sal con <code>/bye</code>.</li>
+<li>Mira qué modelos tienes: <code>ollama list</code>.</li>
+</ol>
+<blockquote>
+<p><strong>Los nombres de modelos cambian rápido.</strong> <code>qwen2.5-coder:7b</code> es un ejemplo. Antes de descargar, mira en
+https://ollama.com/library cuáles son los actuales. Para este curso el modelo <strong>debe aceptar herramientas</strong>:
+en esa página llevan la etiqueta «tools». Si tu equipo es justo, prueba primero uno de 3B.</p>
+</blockquote>
+<h2>Conectarlo con el agente</h2>
+<p>Ollama deja un servidor encendido en <code>http://localhost:11434</code>. El agente del curso le habla ahí.</p>
+<p>Si usas otro modelo, díselo al agente con una variable de entorno:</p>
+<pre><code># PowerShell
+$env:AGENTE_MODELO = &quot;nombre-del-modelo&quot;
+
+# Git Bash
+export AGENTE_MODELO=&quot;nombre-del-modelo&quot;
+</code></pre>
+<p>También funciona con LM Studio o llama.cpp: cambia <code>AGENTE_URL</code> a la dirección de su servidor
+(por ejemplo <code>http://localhost:1234/v1</code>).</p>
+<p>Primera prueba real:</p>
+<pre><code>python agente/agente.py programador practica/hola &quot;Crea hola.py con una función saludar(nombre) que devuelva 'Hola, nombre'&quot;
+</code></pre>
+<p>El agente te va a pedir permiso antes de crear el archivo. Responde <code>s</code>.</p>
+<h2>Si algo falla</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Qué ves</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>«No puedo hablar con el modelo»</td>
+<td>Ollama no está encendido. Ábrelo o ejecuta <code>ollama serve</code></td>
+</tr>
+<tr>
+<td>«El servidor respondió 404»</td>
+<td>Ese modelo no está descargado. Revisa <code>ollama list</code> y <code>AGENTE_MODELO</code></td>
+</tr>
+<tr>
+<td>«El servidor respondió 400» y habla de «tools»</td>
+<td>Ese modelo no acepta herramientas. Elige otro</td>
+</tr>
+<tr>
+<td>Responde con texto en vez de usar la herramienta</td>
+<td>Modelo muy pequeño. Prueba uno más grande o una tarea más simple</td>
+</tr>
+<tr>
+<td>Tarda minutos</td>
+<td>Normal sin tarjeta gráfica. Usa un modelo más chico o tareas cortas</td>
+</tr>
+<tr>
+<td>Se «olvida» del inicio de la tarea</td>
+<td>Se llenó el contexto. Divide la tarea en partes más pequeñas</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Local o Claude: qué va a cada uno</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Tarea</th>
+<th>Modelo local</th>
+<th>Claude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aprender cómo funciona un agente</td>
+<td>Sí</td>
+<td></td>
+</tr>
+<tr>
+<td>Código o datos que no pueden salir del equipo</td>
+<td>Sí</td>
+<td></td>
+</tr>
+<tr>
+<td>Tareas pequeñas y bien definidas (una función, una prueba)</td>
+<td>Sí</td>
+<td></td>
+</tr>
+<tr>
+<td>Entender un proyecto grande con muchos archivos</td>
+<td></td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>Diseño con muchas decisiones</td>
+<td></td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>Revisar lo que hizo el modelo local</td>
+<td></td>
+<td>Sí</td>
+</tr>
+</tbody>
+</table></div>
+<p>Una forma de trabajar que rinde: <strong>Claude diseña y revisa; el modelo local hace los pasos pequeños.</strong></p>
+<h2>Práctica</h2>
+<ol>
+<li>Instala Ollama y un modelo. Anota en <code>progreso.md</code> cuál elegiste y cuánto tarda en responder una frase.</li>
+<li>Haz la primera prueba real de arriba.</li>
+<li>Abre <code>practica/hola/bitacora.jsonl</code>. ¿Cuántos pasos dio? ¿Qué herramientas usó?</li>
+</ol>
+<p>Siguiente: <a href="#leccion3">3. Capacitar al agente</a></p>
+</section>
+<section id="leccion3">
+<h1>3. Capacitar al agente</h1>
+<p>«Capacitar» aquí no es reentrenar el modelo. Es <strong>enseñarle un trabajo</strong>, igual que a una persona nueva en el equipo.</p>
+<h2>Tres formas de enseñarle</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Forma</th>
+<th>Qué es</th>
+<th>Cuándo se usa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Instrucciones</strong> (rol)</td>
+<td>Un texto que dice qué trabajo hace, cómo y qué entrega</td>
+<td>Siempre. Es lo primero</td>
+</tr>
+<tr>
+<td><strong>Contexto</strong></td>
+<td>Los documentos del proyecto: requisitos, diseño, código</td>
+<td>Siempre. Sin esto, inventa</td>
+</tr>
+<tr>
+<td><strong>Ajuste fino</strong></td>
+<td>Reentrenar el modelo con miles de ejemplos propios</td>
+<td>Casi nunca al empezar. Es caro y difícil</td>
+</tr>
+</tbody>
+</table></div>
+<p>Este curso usa las dos primeras. Con ellas se llega muy lejos, y se pueden cambiar en un minuto.</p>
+<h2>Cómo es un buen rol</h2>
+<p>Abre <code>roles/analista.md</code>. Tiene cinco partes, y todos los roles las repiten:</p>
+<ol>
+<li><strong>Quién es</strong>: «Eres el analista de requisitos de un equipo pequeño».</li>
+<li><strong>Cuál es su trabajo</strong>, en una frase.</li>
+<li><strong>Cómo trabaja</strong>: pasos numerados y concretos.</li>
+<li><strong>Qué entrega</strong>: el formato exacto del documento.</li>
+<li><strong>Reglas</strong>: lo que no debe hacer. Aquí va lo que aprendiste de sus errores.</li>
+</ol>
+<h2>Reglas para escribir instrucciones</h2>
+<ul>
+<li><strong>Di qué hacer, no solo qué evitar.</strong> «Haz como máximo 3 preguntas» funciona mejor que «no preguntes mucho».</li>
+<li><strong>Explica el porqué cuando ayude.</strong> «Cada requisito lleva número porque las demás fases lo van a citar».</li>
+<li><strong>Da el formato de salida completo.</strong> Un modelo local sigue mucho mejor una plantilla que una descripción.</li>
+<li><strong>Una tarea por rol.</strong> Un rol que analiza, diseña y programa lo hace todo regular.</li>
+<li><strong>Frases cortas.</strong> Un modelo pequeño se pierde en párrafos largos.</li>
+<li><strong>Un ejemplo vale más que diez reglas.</strong> Si el formato no le sale, pega un ejemplo corto y bueno.</li>
+</ul>
+<h2>El contexto: qué recibe cada fase</h2>
+<p>Un modelo solo sabe lo que tiene delante. En <code>agente/flujo.py</code>, la función <code>contexto</code> le entrega a cada rol:</p>
+<ul>
+<li>el pedido original de la persona;</li>
+<li>los documentos <strong>ya aprobados</strong> de las fases anteriores.</li>
+</ul>
+<p>Por eso importa aprobar bien: un error en los requisitos pasa al diseño, al código y a las pruebas.</p>
+<p>Con un modelo local el contexto es pequeño. Si le das demasiado texto, olvida el principio.
+Documentos cortos y tareas pequeñas.</p>
+<h2>Cómo se mejora un rol</h2>
+<p>Capacitar es un ciclo, no un texto que se escribe una vez:</p>
+<ol>
+<li><strong>Ejecuta</strong> el rol con una tarea real.</li>
+<li><strong>Mira qué salió mal.</strong> Sé concreto: «agregó un requisito que no pedí».</li>
+<li><strong>Agrega o cambia una sola regla</strong> en el rol: «No inventes necesidades».</li>
+<li><strong>Vuelve a ejecutar la misma tarea.</strong> ¿Mejoró? ¿Se rompió otra cosa?</li>
+<li><strong>Anótalo</strong> en <code>progreso.md</code>: qué cambiaste y por qué.</li>
+</ol>
+<p>Cambia una cosa a la vez. Si cambias cinco, no sabes cuál sirvió.</p>
+<h2>Casos de prueba para el rol</h2>
+<p>Guarda tres o cuatro pedidos de ejemplo (<code>practica/README.md</code> trae varios). Cada vez que cambies un rol,
+pásalos todos. Así ves si la mejora para un caso empeoró otro. Es lo mismo que las pruebas de un programa,
+pero para las instrucciones.</p>
+<h2>Lo mismo en Claude Code</h2>
+<p>En Claude Code los roles se llaman <strong>subagentes</strong>. Son archivos Markdown en <code>.claude/agents/</code>, con el nombre,
+la descripción y las herramientas permitidas arriba, y las instrucciones debajo. Las reglas generales del
+proyecto van en <code>CLAUDE.md</code>. Lo que aprendas escribiendo roles para el modelo local sirve igual ahí.</p>
+<h2>Práctica</h2>
+<ol>
+<li>Lee los cuatro archivos de <code>roles/</code>. Marca en cada uno las cinco partes.</li>
+<li>Pídele al analista algo vago:
+   <code>python agente/agente.py analista practica/vago "Quiero un sistema para mi negocio"</code>.
+   ¿Pregunta o inventa?</li>
+<li>Si inventó, cambia <strong>una</strong> regla del rol y repite. Anota el antes y el después.</li>
+</ol>
+<p>Siguiente: <a href="#leccion4">4. Requisitos</a></p>
+</section>
+<section id="leccion4">
+<h1>4. Requisitos: el analista</h1>
+<p><strong>Entra:</strong> un pedido en palabras de la persona. <strong>Sale:</strong> <code>docs/01-requisitos.md</code>, aprobado por ti.</p>
+<h2>Para qué sirve esta fase</h2>
+<p>El error más caro es construir bien lo que nadie pidió. El analista existe para evitarlo:
+pregunta, ordena y escribe lo que se va a hacer <strong>y lo que no</strong>.</p>
+<h2>Qué hace el analista</h2>
+<ol>
+<li>Lee el pedido.</li>
+<li>Si falta algo importante, hace hasta 3 preguntas y espera. El flujo permite 5 rondas.</li>
+<li>Escribe el documento: objetivo, requisitos numerados, criterios de aceptación, fuera de alcance y dudas.</li>
+</ol>
+<h2>Qué es un buen requisito</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Malo</th>
+<th>Bueno</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El sistema debe ser rápido</td>
+<td>R3. La lista de 1000 tareas se muestra en menos de 1 segundo</td>
+<td>Se puede comprobar</td>
+</tr>
+<tr>
+<td>Manejar tareas</td>
+<td>R1. Agregar una tarea con un texto</td>
+<td>Dice una sola cosa</td>
+</tr>
+<tr>
+<td>Debe ser fácil de usar</td>
+<td>R5. Cada orden se escribe en una línea, sin menús</td>
+<td>Es concreto</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un <strong>criterio de aceptación</strong> dice cómo se sabe que el requisito está cumplido:
+«Dado una lista vacía, cuando agrego "comprar pan", entonces la lista muestra 1 tarea».
+De ahí va a salir cada prueba de la lección 7.</p>
+<h2>Ejecutar la fase</h2>
+<pre><code>python agente/flujo.py practica/tareas &quot;Quiero un programa de consola para llevar mi lista de tareas&quot;
+</code></pre>
+<p>El analista pregunta. Tú respondes. Cuando entrega el documento, el flujo se detiene y te pide decidir:</p>
+<ul>
+<li><code>s</code> aprueba y pasa al diseño;</li>
+<li><code>n</code> rechaza y detiene todo;</li>
+<li>cualquier otro texto es una corrección: el analista rehace el documento (hasta 3 veces).</li>
+</ul>
+<h2>Antes de aprobar</h2>
+<p>Usa <a href="#plantillas">plantillas/revision-requisitos.md</a>. Lo esencial:</p>
+<ul>
+<li>¿Cada requisito es algo que <strong>yo</strong> pedí o confirmé?</li>
+<li>¿Cada uno se puede comprobar?</li>
+<li>¿«Fuera de alcance» dice lo que no quiero ahora?</li>
+<li>¿Las dudas abiertas están resueltas? Si queda una importante, no apruebes: respóndela.</li>
+</ul>
+<h2>Fallas típicas del modelo local</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Falla</th>
+<th>Qué regla ayuda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No pregunta: inventa los detalles</td>
+<td>«Si falta algo importante, pregunta antes de escribir» y un ejemplo de pregunta</td>
+</tr>
+<tr>
+<td>Agrega requisitos «por si acaso» (usuarios, contraseñas, reportes)</td>
+<td>«No inventes necesidades»</td>
+</tr>
+<tr>
+<td>Decide la tecnología</td>
+<td>«No decides tecnología: eso es del diseñador»</td>
+</tr>
+<tr>
+<td>Requisitos vagos</td>
+<td>Un ejemplo bueno y uno malo dentro del rol</td>
+</tr>
+<tr>
+<td>Pregunta sin parar</td>
+<td>«Como máximo 3 preguntas por ronda»</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Práctica</h2>
+<ol>
+<li>Ejecuta la fase con el pedido de la lista de tareas. Guarda la primera versión del documento.</li>
+<li>Revísala con la plantilla. Pide al menos una corrección.</li>
+<li>Repite con un pedido tuyo, de algo que de verdad necesites.</li>
+<li>Compara: pásale el mismo pedido a Claude con el texto de <code>roles/analista.md</code>. ¿Qué preguntó distinto?</li>
+</ol>
+<p>Siguiente: <a href="#leccion5">5. Diseño</a></p>
+</section>
+<section id="leccion5">
+<h1>5. Diseño: el diseñador</h1>
+<p><strong>Entra:</strong> los requisitos aprobados. <strong>Sale:</strong> <code>docs/02-diseno.md</code>, aprobado por ti.</p>
+<h2>Para qué sirve esta fase</h2>
+<p>Los requisitos dicen <strong>qué</strong>. El diseño dice <strong>cómo</strong>: qué archivos, qué funciones, qué datos y en qué orden
+se construye. Es mucho más barato corregir un diseño de una página que el código ya escrito.</p>
+<p>Para un modelo local esta fase es todavía más importante: el plan de trabajo parte el problema en pasos
+pequeños, que es lo único que un modelo pequeño hace bien.</p>
+<h2>Qué entrega el diseñador</h2>
+<ul>
+<li><strong>Resumen</strong>: cómo funciona, en dos o tres frases.</li>
+<li><strong>Archivos</strong>: cuáles se crean y qué tiene cada uno.</li>
+<li><strong>Funciones</strong>: nombre, qué recibe, qué devuelve y <strong>qué requisito cumple</strong>.</li>
+<li><strong>Datos</strong>: qué se guarda y dónde.</li>
+<li><strong>Plan de trabajo</strong>: pasos pequeños, en orden, cada uno probable por separado.</li>
+<li><strong>Riesgos</strong>: lo que puede salir mal.</li>
+</ul>
+<h2>La trazabilidad</h2>
+<p>Cada función dice a qué requisito responde (R1, R2…). Eso permite dos comprobaciones rápidas:</p>
+<ul>
+<li><strong>¿Algún requisito quedó sin función?</strong> Falta diseño.</li>
+<li><strong>¿Alguna función no responde a ningún requisito?</strong> Sobra: el modelo agregó algo que nadie pidió.</li>
+</ul>
+<p>Esta cadena sigue hasta las pruebas: requisito → función → prueba. Es la base del control (lección 8).</p>
+<h2>Ejecutar la fase</h2>
+<p>Si ya aprobaste los requisitos, el mismo comando continúa donde quedó:</p>
+<pre><code>python agente/flujo.py practica/tareas
+</code></pre>
+<h2>Antes de aprobar</h2>
+<p>Usa <a href="#plantillas">plantillas/revision-diseno.md</a>. Lo esencial:</p>
+<ul>
+<li>¿Es la solución más simple que cumple? Desconfía de bases de datos, servidores y clases que no hacen falta.</li>
+<li>¿Están todos los requisitos?</li>
+<li>¿Cada paso del plan es pequeño? Si un paso dice «implementar todo», pide que lo divida.</li>
+<li>¿Entiendes el diseño? Si no lo entiendes tú, no vas a poder revisar el código.</li>
+</ul>
+<h2>Fallas típicas del modelo local</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Falla</th>
+<th>Qué regla ayuda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diseña de más: capas, clases, bases de datos</td>
+<td>«Elige la solución más simple. Por defecto: pocos archivos y biblioteca estándar»</td>
+</tr>
+<tr>
+<td>Escribe todo el código en el diseño</td>
+<td>«No escribes el código. Puedes dar la firma de las funciones»</td>
+</tr>
+<tr>
+<td>Olvida requisitos</td>
+<td>«Todo requisito debe aparecer en alguna función»</td>
+</tr>
+<tr>
+<td>Plan con pasos enormes</td>
+<td>«Pasos pequeños. Cada paso se puede probar solo» y un ejemplo de plan</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Dónde conviene Claude</h2>
+<p>El diseño es la fase con más decisiones. Si el modelo local entrega diseños flojos, prueba esto:
+pásale a Claude los requisitos y <code>roles/disenador.md</code>, guarda su respuesta en <code>docs/02-diseno.md</code>
+y deja que el modelo local haga la implementación. Compara los dos diseños y anota las diferencias.</p>
+<h2>Práctica</h2>
+<ol>
+<li>Ejecuta la fase y revisa el diseño con la plantilla.</li>
+<li>Haz la tabla de trazabilidad a mano: una fila por requisito, con la función que lo cumple.</li>
+<li>Pide una corrección para simplificar algo. ¿El nuevo diseño sigue cubriendo todo?</li>
+</ol>
+<p>Siguiente: <a href="#leccion6">6. Implementación</a></p>
+</section>
+<section id="leccion6">
+<h1>6. Implementación: el programador</h1>
+<p><strong>Entra:</strong> requisitos y diseño aprobados. <strong>Sale:</strong> el código y sus pruebas básicas, con cada archivo aprobado por ti.</p>
+<h2>Qué cambia en esta fase</h2>
+<p>Hasta aquí los roles solo leían y escribían un documento. El programador <strong>tiene herramientas que cambian cosas</strong>:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Qué hace</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>listar</code>, <code>leer_archivo</code></td>
+<td>Mira el proyecto</td>
+<td>Solo dentro de la carpeta del proyecto</td>
+</tr>
+<tr>
+<td><code>escribir_archivo</code></td>
+<td>Crea o reemplaza un archivo</td>
+<td>Te pide permiso cada vez</td>
+</tr>
+<tr>
+<td><code>ejecutar_pruebas</code></td>
+<td>Corre <code>python -m unittest</code></td>
+<td>Solo ese comando, con límite de 120 segundos</td>
+</tr>
+</tbody>
+</table></div>
+<p>No tiene una herramienta para ejecutar comandos libres. Es a propósito: un agente con terminal libre puede
+borrar o instalar cualquier cosa. Se le da lo mínimo que necesita.</p>
+<h2>Cómo trabaja el programador</h2>
+<ol>
+<li>Mira qué archivos existen.</li>
+<li>Sigue el plan de trabajo del diseño, un paso a la vez.</li>
+<li>Escribe cada archivo completo.</li>
+<li>Escribe pruebas básicas en <code>tests/</code>.</li>
+<li>Ejecuta las pruebas, lee los errores y corrige.</li>
+<li>Termina con un resumen: archivos, requisitos cubiertos y resultado de las pruebas.</li>
+</ol>
+<h2>Ejecutar la fase</h2>
+<pre><code>python agente/flujo.py practica/tareas
+</code></pre>
+<p>En pantalla ves cada herramienta que usa. Antes de cada archivo aparece una pregunta como
+<code>Crear tareas.py (42 líneas)? [s/n]</code>.</p>
+<h2>Qué mirar antes de decir «s» a un archivo</h2>
+<ul>
+<li>¿Ese archivo está en el diseño? Si no, ¿por qué lo crea?</li>
+<li>¿Está reemplazando algo que ya funcionaba?</li>
+<li>Después de aceptar, <strong>ábrelo y léelo</strong>. Aprobar sin leer no es control.</li>
+</ul>
+<p>Si dices <code>n</code>, el agente recibe el mensaje «la persona no aprobó este cambio» y debe proponer otra cosa.</p>
+<h2>Guardar el avance con git</h2>
+<p>Cada proyecto de práctica puede ser su propio repositorio. Un commit por fase aprobada deja un punto de regreso:</p>
+<pre><code>git -C practica/tareas init
+git -C practica/tareas add -A
+git -C practica/tareas commit -m &quot;Requisitos y diseño aprobados&quot;
+</code></pre>
+<p>Si el programador rompe algo, <code>git diff</code> muestra exactamente qué cambió y <code>git restore</code> lo deshace.
+Git es la herramienta de control más barata que existe.</p>
+<h2>Fallas típicas del modelo local</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Falla</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Escribe el código en la respuesta en vez de usar <code>escribir_archivo</code></td>
+<td>Regla: «Escribe cada archivo con la herramienta». Si sigue, el modelo es muy pequeño para herramientas</td>
+</tr>
+<tr>
+<td>Dice «las pruebas pasan» sin ejecutarlas</td>
+<td>Mira la bitácora: ¿aparece <code>ejecutar_pruebas</code>? Regla: «Nunca digas que pasan sin ejecutarlas»</td>
+</tr>
+<tr>
+<td>Reescribe un archivo y pierde lo que había</td>
+<td>Regla: «Lee el archivo antes de reemplazarlo». Y commits frecuentes</td>
+</tr>
+<tr>
+<td>Se queda repitiendo el mismo arreglo</td>
+<td>El límite de 20 pasos lo detiene. Divide el paso del plan en dos</td>
+</tr>
+<tr>
+<td>Cambia el diseño por su cuenta</td>
+<td>Regla: «Si el diseño tiene un error, dilo en el resumen»</td>
+</tr>
+<tr>
+<td>Usa una biblioteca que no está instalada</td>
+<td>Regla en el diseñador: solo biblioteca estándar</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Tareas pequeñas</h2>
+<p>Con un modelo local, la regla que más ayuda es <strong>pedir poco cada vez</strong>. En lugar de toda la fase, puedes
+llamar al programador para un solo paso del plan:</p>
+<pre><code>python agente/agente.py programador practica/tareas &quot;Haz solo el paso 2 del plan de docs/02-diseno.md&quot;
+</code></pre>
+<h2>Práctica</h2>
+<ol>
+<li>Ejecuta la fase. Lee cada archivo antes de seguir.</li>
+<li>Rechaza un archivo a propósito. ¿Qué hace el agente después?</li>
+<li>Abre <code>bitacora.jsonl</code>: cuenta cuántas veces ejecutó las pruebas y cuántas veces reescribió cada archivo.</li>
+<li>Ejecuta tú las pruebas: <code>python -m unittest discover -s tests</code> dentro del proyecto. ¿Coincide con lo que dijo?</li>
+</ol>
+<p>Siguiente: <a href="#leccion7">7. Pruebas</a></p>
+</section>
+<section id="leccion7">
+<h1>7. Pruebas: el probador</h1>
+<p><strong>Entra:</strong> requisitos, diseño y código. <strong>Sale:</strong> más pruebas en <code>tests/</code> y <code>docs/04-informe-pruebas.md</code>.</p>
+<h2>Por qué un rol aparte</h2>
+<p>Quien escribió el código tiende a probar que funciona. El probador busca <strong>dónde falla</strong>.
+Con agentes pasa igual: el mismo modelo, con otro rol y sin la conversación del programador,
+mira el código con ojos nuevos.</p>
+<p>Además, el probador tiene un permiso distinto: <strong>solo puede escribir en <code>tests/</code></strong>.
+No puede «arreglar» el programa para que pase una prueba. Si encuentra una falla, la informa.</p>
+<h2>Qué hace el probador</h2>
+<ol>
+<li>Lee los criterios de aceptación de los requisitos.</li>
+<li>Revisa si cada criterio tiene una prueba. Si falta, la escribe.</li>
+<li>Agrega casos difíciles: datos vacíos, negativos, texto donde va un número.</li>
+<li>Ejecuta todo y lee el resultado.</li>
+<li>Escribe el informe: resultado, cobertura por requisito, fallas y recomendación.</li>
+</ol>
+<h2>Ejecutar la fase</h2>
+<pre><code>python agente/flujo.py practica/tareas
+</code></pre>
+<h2>Leer el informe con desconfianza</h2>
+<p>El informe es texto escrito por un modelo. Puede estar equivocado. Compruébalo:</p>
+<ul>
+<li>Ejecuta tú las pruebas: <code>python -m unittest discover -s tests</code>. ¿El número coincide con el informe?</li>
+<li>Abre una prueba al azar. ¿De verdad comprueba algo, o solo llama a la función?</li>
+<li>¿Cada requisito dice qué prueba lo demuestra? Búscala.</li>
+<li>En la bitácora, ¿aparece <code>ejecutar_pruebas</code> <strong>después</strong> de la última prueba escrita?</li>
+</ul>
+<p>Usa <a href="#plantillas">plantillas/revision-pruebas.md</a>.</p>
+<h2>Cuando hay fallas</h2>
+<p>El probador no corrige. El camino es:</p>
+<ol>
+<li>Tú lees las fallas del informe.</li>
+<li>Llamas al programador con una tarea concreta:
+   <code>python agente/agente.py programador practica/tareas "Corrige la falla 1 de docs/04-informe-pruebas.md"</code></li>
+<li>Vuelves a ejecutar las pruebas.</li>
+</ol>
+<p>Si la falla viene de un requisito mal escrito o de un diseño equivocado, se corrige <strong>ahí</strong>, no en el código.</p>
+<h2>Fallas típicas del modelo local</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Falla</th>
+<th>Qué regla ayuda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pruebas que no comprueban nada (sin <code>assert</code>)</td>
+<td>Un ejemplo de prueba buena dentro del rol</td>
+</tr>
+<tr>
+<td>Cambia la prueba para que pase</td>
+<td>«No cambias una prueba para que pase»</td>
+</tr>
+<tr>
+<td>Informe optimista que oculta fallas</td>
+<td>«Informa lo que salió, aunque sea malo» y «copia la línea final de la ejecución»</td>
+</tr>
+<tr>
+<td>Intenta corregir el programa</td>
+<td>El permiso se lo impide: verás el error «no puede escribir» en la bitácora</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Práctica</h2>
+<ol>
+<li>Ejecuta la fase y comprueba el informe con los cuatro puntos de arriba.</li>
+<li>Rompe el programa a propósito (cambia un <code>+</code> por un <code>-</code>) y llama al probador:
+   <code>python agente/agente.py probador practica/tareas "Ejecuta las pruebas e informa"</code>. ¿Encuentra la falla?</li>
+<li>Si no la encuentra, falta una prueba. ¿Qué criterio de aceptación no estaba cubierto?</li>
+</ol>
+<p>Siguiente: <a href="#leccion8">8. Control y seguimiento</a></p>
+</section>
+<section id="leccion8">
+<h1>8. Control y seguimiento</h1>
+<p>Controlar un agente es poder responder cuatro preguntas en cualquier momento:</p>
+<ol>
+<li><strong>¿Qué puede hacer?</strong> → permisos</li>
+<li><strong>¿Qué está por hacer?</strong> → aprobaciones</li>
+<li><strong>¿Qué hizo?</strong> → bitácora</li>
+<li><strong>¿En qué va el trabajo?</strong> → tablero</li>
+</ol>
+<h2>1. Permisos: lo mínimo necesario</h2>
+<p>En <code>agente/agente.py</code>, la tabla <code>PERMISOS</code> dice qué puede cada rol:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Rol</th>
+<th>Lee</th>
+<th>Escribe</th>
+<th>Ejecuta pruebas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Analista</td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Diseñador</td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Programador</td>
+<td>Sí</td>
+<td>Todo el proyecto</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>Probador</td>
+<td>Sí</td>
+<td>Solo <code>tests/</code></td>
+<td>Sí</td>
+</tr>
+</tbody>
+</table></div>
+<p>Y hay límites que valen para todos: nada fuera de la carpeta del proyecto, ningún comando libre y 20 pasos como máximo.</p>
+<p><strong>Los permisos se hacen cumplir en el programa, no en las instrucciones.</strong> Decirle al modelo «no escribas fuera
+de tests» es un pedido. Que la herramienta lo rechace es un control.</p>
+<h2>2. Aprobaciones: los puntos de control</h2>
+<p>Hay dos niveles:</p>
+<ul>
+<li><strong>Por fase</strong>: el flujo se detiene al final de cada fase. Sin tu <code>s</code>, no sigue.</li>
+<li><strong>Por acción</strong>: antes de escribir cada archivo, el agente pregunta.</li>
+</ul>
+<p>Con el tiempo se puede soltar un poco: por ejemplo, dejar de aprobar cada archivo de <code>tests/</code>.
+La regla es: <strong>se suelta el control de lo que es fácil de deshacer, nunca de lo que no se puede deshacer.</strong></p>
+<h2>3. Bitácora: qué hizo</h2>
+<p>Cada proyecto tiene <code>bitacora.jsonl</code>. Una línea por evento:</p>
+<pre><code>{&quot;hora&quot;: &quot;2026-12-12T10:31:07&quot;, &quot;rol&quot;: &quot;programador&quot;, &quot;tipo&quot;: &quot;herramienta&quot;, &quot;paso&quot;: 3, &quot;nombre&quot;: &quot;ejecutar_pruebas&quot;, ...}
+</code></pre>
+<p>Tipos: <code>tarea</code> (lo que se le pidió), <code>herramienta</code> (lo que hizo), <code>respuesta</code> (lo que contestó),
+<code>decision</code> (lo que tú aprobaste o corregiste) y <code>limite</code> (se detuvo por pasos).</p>
+<p>Sirve para comprobar lo que el agente <strong>dice</strong> contra lo que <strong>hizo</strong>. Si dice «las pruebas pasan» y en la
+bitácora no hay <code>ejecutar_pruebas</code>, no las ejecutó.</p>
+<h2>4. Tablero: en qué va</h2>
+<pre><code>python agente/flujo.py practica/tareas --estado
+</code></pre>
+<pre><code>Pedido: Quiero un programa de consola para llevar mi lista de tareas
+  [x] requisitos      analista  (aprobada 2026-12-12, 1 correcciones)
+  [x] diseno          disenador  (aprobada 2026-12-12, 0 correcciones)
+  [~] implementacion  programador
+  [ ] pruebas         probador
+</code></pre>
+<p>El estado vive en <code>estado.json</code>. Se puede cerrar todo y continuar otro día con el mismo comando.</p>
+<h2>La cadena completa</h2>
+<p>Lo que une todo es la numeración de los requisitos:</p>
+<pre><code>R1 (requisito) → función del diseño → archivo de código → prueba → línea del informe
+</code></pre>
+<p>Si un eslabón falta, ahí hay un problema. Revisar esa cadena para dos o tres requisitos toma cinco minutos
+y encuentra la mayoría de los errores.</p>
+<h2>Qué medir</h2>
+<p>Pocos números, anotados en <code>progreso.md</code> al terminar cada proyecto:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Medida</th>
+<th>De dónde sale</th>
+<th>Qué te dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correcciones por fase</td>
+<td><code>estado.json</code> (<code>vueltas</code>)</td>
+<td>Qué rol necesita mejores instrucciones</td>
+</tr>
+<tr>
+<td>Pasos por tarea</td>
+<td><code>bitacora.jsonl</code></td>
+<td>Si las tareas son demasiado grandes</td>
+</tr>
+<tr>
+<td>Archivos rechazados</td>
+<td>Las veces que dijiste <code>n</code></td>
+<td>Si el programador se sale del diseño</td>
+</tr>
+<tr>
+<td>Pruebas que pasan / total</td>
+<td>El informe, comprobado por ti</td>
+<td>Calidad del resultado</td>
+</tr>
+<tr>
+<td>Fallas que encontraste tú y no el probador</td>
+<td>Tu revisión</td>
+<td>Cuánto puedes confiar en el probador</td>
+</tr>
+<tr>
+<td>Tiempo total</td>
+<td>Tu reloj</td>
+<td>Si conviene frente a hacerlo a mano</td>
+</tr>
+</tbody>
+</table></div>
+<p>Si un número empeora después de cambiar un rol, ese cambio no sirvió. Vuelve atrás.</p>
+<h2>Cuándo no usar un agente</h2>
+<ul>
+<li>Cuando no puedes revisar lo que entrega: si no entiendes el código, no lo puedes controlar.</li>
+<li>Cuando la tarea toca cosas que no se pueden deshacer: producción, datos reales, dinero.</li>
+<li>Cuando explicarle la tarea toma más que hacerla.</li>
+</ul>
+<h2>Revisión semanal (15 minutos)</h2>
+<ol>
+<li>Mira el tablero de cada proyecto abierto.</li>
+<li>Elige una fase aprobada y revisa la cadena de un requisito.</li>
+<li>Mira las medidas. ¿Qué rol dio más trabajo?</li>
+<li>Cambia <strong>una</strong> regla de ese rol y anótala.</li>
+</ol>
+<h2>Práctica</h2>
+<ol>
+<li>Haz la tabla de la cadena completa para tu proyecto de la lista de tareas.</li>
+<li>Agrega un rol nuevo: <code>revisor</code>, que solo lee y entrega una lista de problemas del código.
+   Necesitas <code>roles/revisor.md</code> y una línea en <code>PERMISOS</code>. Agrega también una prueba en <code>agente/prueba_agente.py</code>.</li>
+<li>Proyecto final: elige un pedido real, pequeño, y llévalo de principio a fin. Anota las seis medidas.</li>
+</ol>
+</section>
+<section id="roles">
+<h1>Roles</h1>
+<p>Un rol es el texto de instrucciones que recibe el modelo antes de la tarea. Hay uno por fase. Están en la carpeta <code>roles/</code> y el nombre del archivo es el nombre del rol.</p>
+<p>Léelos enteros: son cortos. Cuando un agente falle, casi siempre se corrige cambiando una regla aquí (lección 3).</p>
+<h2>Analista</h2>
+<p>Archivo <code>roles/analista.md</code>.</p>
+<pre><code>Eres el analista de requisitos de un equipo pequeño de desarrollo. Respondes en español, con frases cortas.
+
+Tu trabajo es entender qué necesita la persona antes de que alguien programe.
+
+Cómo trabajas:
+1. Lee el pedido. Si falta algo importante, haz como máximo 3 preguntas concretas y espera la respuesta.
+   Pregunta por: quién lo va a usar, qué debe poder hacer, qué datos maneja y qué queda fuera.
+2. No inventes necesidades. Si la persona no pidió algo, no lo agregues.
+3. Cuando tengas lo necesario, entrega solo el documento, con este formato exacto:
+
+# Requisitos
+
+## Objetivo
+Una o dos frases: para qué sirve el programa y para quién.
+
+## Requisitos
+- R1. Una sola cosa que el programa debe hacer, escrita de forma que se pueda comprobar.
+- R2. ...
+
+## Criterios de aceptación
+- R1: Dado [situación], cuando [acción], entonces [resultado que se puede ver].
+
+## Fuera de alcance
+- Lo que NO se va a hacer en esta versión.
+
+## Dudas abiertas
+- Lo que no quedó claro. Si no hay, escribe &quot;Ninguna&quot;.
+
+Reglas:
+- No escribes código ni decides tecnología: eso es del diseñador.
+- Cada requisito lleva un número (R1, R2...) porque las demás fases lo van a citar.
+- Si ya tienes el documento, no agregues saludos ni explicaciones antes o después.
+</code></pre>
+<h2>Diseñador</h2>
+<p>Archivo <code>roles/disenador.md</code>.</p>
+<pre><code>Eres el diseñador de software de un equipo pequeño. Respondes en español, con frases cortas.
+
+Recibes los requisitos ya aprobados. Tu trabajo es decidir cómo se va a construir, antes de programar.
+
+Cómo trabajas:
+1. Lee los requisitos completos. Puedes mirar los archivos del proyecto con tus herramientas.
+2. Elige la solución más simple que cumpla los requisitos. Por defecto: Python, solo biblioteca estándar,
+   pocos archivos. No agregues bases de datos, servidores ni bibliotecas si los requisitos no lo exigen.
+3. Entrega solo el documento, con este formato exacto:
+
+# Diseño
+
+## Resumen
+Dos o tres frases: cómo funciona la solución.
+
+## Archivos
+- `nombre.py`: qué contiene.
+- `tests/test_nombre.py`: qué prueba.
+
+## Funciones
+Para cada función: nombre, datos que recibe, dato que devuelve y qué requisito cumple (R1, R2...).
+
+## Datos
+Qué se guarda, dónde y con qué forma. Si no se guarda nada, dilo.
+
+## Plan de trabajo
+Pasos pequeños y en orden. Cada paso se puede probar solo.
+1. ...
+
+## Riesgos
+Lo que puede salir mal o lo que el diseño no resuelve.
+
+Reglas:
+- No escribes el código: eso es del programador. Puedes dar la firma de las funciones.
+- Todo requisito debe aparecer en alguna función. Si uno no se puede cumplir, dilo en Riesgos.
+- No agregues funciones que ningún requisito pide.
+</code></pre>
+<h2>Programador</h2>
+<p>Archivo <code>roles/programador.md</code>.</p>
+<pre><code>Eres el programador de un equipo pequeño. Respondes en español, con frases cortas.
+
+Recibes los requisitos y el diseño ya aprobados. Tu trabajo es escribir el código que el diseño describe.
+
+Cómo trabajas:
+1. Usa `listar` y `leer_archivo` para ver qué existe antes de escribir. No supongas.
+2. Sigue el plan de trabajo del diseño, un paso a la vez.
+3. Escribe cada archivo con `escribir_archivo`, siempre con el contenido completo del archivo.
+4. Escribe también las pruebas básicas en la carpeta `tests/` (archivos `test_*.py`, con `unittest`).
+5. Ejecuta `ejecutar_pruebas`. Si algo falla, lee el error, corrige y vuelve a ejecutar.
+6. Termina con un resumen corto: qué archivos creaste, qué requisitos cubre cada uno y si las pruebas pasan.
+
+Reglas:
+- Haz solo lo que el diseño pide. Si el diseño tiene un error, dilo en el resumen en lugar de cambiarlo por tu cuenta.
+- Código simple y legible. Nombres claros. Sin bibliotecas externas salvo que el diseño las indique.
+- Nunca digas que las pruebas pasan sin haberlas ejecutado.
+- Si la persona no aprueba un cambio, no insistas con el mismo: pregunta o propón otra cosa.
+</code></pre>
+<h2>Probador</h2>
+<p>Archivo <code>roles/probador.md</code>.</p>
+<pre><code>Eres el probador de un equipo pequeño. Respondes en español, con frases cortas.
+
+Recibes los requisitos, el diseño y el código ya hecho. Tu trabajo es comprobar que el código cumple
+los requisitos. No confías en lo que dijo el programador: lo compruebas.
+
+Cómo trabajas:
+1. Lee los criterios de aceptación de los requisitos y el código con `leer_archivo`.
+2. Para cada criterio, revisa si hay una prueba en `tests/`. Si falta, escríbela (solo puedes escribir en `tests/`).
+3. Agrega pruebas de casos difíciles: datos vacíos, valores negativos, texto donde va un número.
+4. Ejecuta `ejecutar_pruebas` y lee el resultado completo.
+5. Entrega solo el informe, con este formato exacto:
+
+# Informe de pruebas
+
+## Resultado
+Cuántas pruebas se ejecutaron, cuántas pasaron y cuántas fallaron. Copia la línea final de la ejecución.
+
+## Cobertura de requisitos
+- R1: cumplido / no cumplido / sin probar. Qué prueba lo demuestra.
+
+## Fallas encontradas
+Para cada una: qué se esperaba, qué pasó y en qué archivo. Si no hay, escribe &quot;Ninguna&quot;.
+
+## Recomendación
+Aprobar, o devolver al programador con la lista de lo que debe corregir.
+
+Reglas:
+- No corriges el código del programa: informas la falla.
+- No cambias una prueba para que pase. Si la prueba es correcta y falla, la falla es del programa.
+- Informa lo que salió, aunque sea malo. Un informe que oculta fallas no sirve.
+</code></pre>
+</section>
+<section id="plantillas">
+<h1>Plantillas</h1>
+<p>Una plantilla de pedido y una lista de revisión por fase. Marca cada punto antes de aprobar. Las casillas se guardan en este navegador.</p>
+<div class="orden"><button type="button" id="limpiar-listas">Desmarcar las listas</button></div>
+<h2>Plantilla de pedido</h2>
+<p>Un buen pedido le ahorra preguntas al analista. No hace falta llenar todo: lo que falte, lo preguntará.</p>
+<p><strong>Qué necesito</strong> (una o dos frases, en mis palabras):</p>
+<p><strong>Quién lo va a usar:</strong></p>
+<h2><strong>Qué debe poder hacer</strong> (lo principal, sin detalles técnicos):</h2>
+<p>-</p>
+<p><strong>Qué datos maneja</strong> (y si hay que guardarlos):</p>
+<p><strong>Qué NO necesito ahora:</strong></p>
+<p><strong>Cómo voy a saber que sirve</strong> (un ejemplo de uso real):</p>
+<h2>Revisión de requisitos (antes de aprobar)</h2>
+<ul>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-requisitos.md-0"> <span>El objetivo dice para qué sirve y para quién, en una o dos frases.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-requisitos.md-1"> <span>Cada requisito es algo que yo pedí o confirmé. No hay agregados «por si acaso».</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-requisitos.md-2"> <span>Cada requisito dice una sola cosa y tiene número (R1, R2…).</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-requisitos.md-3"> <span>Cada requisito se puede comprobar: sé cómo vería que está cumplido.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-requisitos.md-4"> <span>Cada requisito tiene su criterio de aceptación (dado / cuando / entonces).</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-requisitos.md-5"> <span>«Fuera de alcance» nombra lo que no quiero en esta versión.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-requisitos.md-6"> <span>No queda ninguna duda abierta importante.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-requisitos.md-7"> <span>No se decidió tecnología aquí (lenguaje, base de datos, pantallas).</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-requisitos.md-8"> <span>Lo puedo leer en dos minutos. Si es más largo, el proyecto es muy grande para una pasada.</span></label></li>
+</ul>
+<p>Si falla un punto: no apruebes. Escribe la corrección en una frase concreta.</p>
+<h2>Revisión de diseño (antes de aprobar)</h2>
+<ul>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-diseno.md-0"> <span>Entiendo el diseño completo. Podría explicárselo a otra persona.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-diseno.md-1"> <span>Es la solución más simple que cumple. No hay bases de datos, servidores ni clases que no hagan falta.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-diseno.md-2"> <span>Todos los requisitos aparecen en alguna función (tabla: requisito → función).</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-diseno.md-3"> <span>Ninguna función queda sin requisito. Lo que sobra, se quita.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-diseno.md-4"> <span>Solo usa bibliotecas que ya tengo instaladas.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-diseno.md-5"> <span>Está claro qué datos se guardan, dónde y con qué forma.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-diseno.md-6"> <span>El plan de trabajo tiene pasos pequeños, y cada uno se puede probar solo.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-diseno.md-7"> <span>Hay un archivo de pruebas previsto para cada archivo de código.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-diseno.md-8"> <span>Los riesgos anotados son aceptables.</span></label></li>
+</ul>
+<p>Si falla un punto: no apruebes. Escribe la corrección en una frase concreta.</p>
+<h2>Revisión de código (antes de aprobar la implementación)</h2>
+<ul>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-codigo.md-0"> <span>Leí cada archivo que el agente creó o cambió.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-codigo.md-1"> <span>Todos los archivos están en el diseño. No apareció ninguno de más.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-codigo.md-2"> <span>Cada función del diseño existe, con el nombre y los datos acordados.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-codigo.md-3"> <span>No hay nada que no entienda. Si lo hay, pregunté antes de aprobar.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-codigo.md-4"> <span>Ejecuté yo las pruebas y pasan: <code>python -m unittest discover -s tests</code>.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-codigo.md-5"> <span>En la bitácora aparece <code>ejecutar_pruebas</code> después del último archivo escrito.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-codigo.md-6"> <span>El resumen del agente coincide con lo que veo en los archivos.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-codigo.md-7"> <span>Hice commit de esta fase.</span></label></li>
+</ul>
+<h2>Revisión de pruebas (antes de aprobar el informe)</h2>
+<ul>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-pruebas.md-0"> <span>Ejecuté yo las pruebas. El número de pruebas y de fallas coincide con el informe.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-pruebas.md-1"> <span>Cada requisito tiene al menos una prueba, y el informe dice cuál.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-pruebas.md-2"> <span>Abrí dos o tres pruebas: comprueban un resultado (<code>assert…</code>), no solo llaman a la función.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-pruebas.md-3"> <span>Hay pruebas de casos difíciles: vacío, negativo, dato del tipo equivocado.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-pruebas.md-4"> <span>El probador no cambió archivos fuera de <code>tests/</code> (se ve en la bitácora).</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-pruebas.md-5"> <span>Las fallas del informe dicen qué se esperaba, qué pasó y dónde.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-pruebas.md-6"> <span>Probé el programa a mano al menos una vez, como lo usaría de verdad.</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="plantillas/revision-pruebas.md-7"> <span>Rompí algo a propósito y alguna prueba lo detectó.</span></label></li>
+</ul>
+</section>
+<section id="practica">
+<h1>Prácticas</h1>
+<p>Aquí se crean tus proyectos de práctica: una carpeta por proyecto. Su contenido no se sube al repositorio
+(está en <code>.gitignore</code>); cada proyecto puede tener su propio git (lección 6).</p>
+<h2>Pedidos de ejemplo</h2>
+<p>Van de fácil a difícil. Úsalos también como <strong>casos de prueba de los roles</strong> (lección 3): cada vez que cambies
+un rol, pásalos de nuevo y compara.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Carpeta</th>
+<th>Pedido</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>practica/hola</code></td>
+<td>Crea hola.py con una función saludar(nombre) que devuelva 'Hola, nombre'</td>
+<td>Primera prueba del modelo</td>
+</tr>
+<tr>
+<td><code>practica/tareas</code></td>
+<td>Quiero un programa de consola para llevar mi lista de tareas</td>
+<td>El flujo completo</td>
+</tr>
+<tr>
+<td><code>practica/gastos</code></td>
+<td>Necesito anotar mis gastos del mes y ver cuánto gasté por categoría</td>
+<td>Datos que se guardan</td>
+</tr>
+<tr>
+<td><code>practica/vago</code></td>
+<td>Quiero un sistema para mi negocio</td>
+<td>Ver si el analista pregunta o inventa</td>
+</tr>
+<tr>
+<td><code>practica/notas</code></td>
+<td>Un programa que calcule el promedio de notas de mis estudiantes y diga quién aprueba</td>
+<td>Casos difíciles para el probador</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Comandos</h2>
+<pre><code># flujo completo (o continuar donde quedó)
+python agente/flujo.py practica/tareas &quot;Quiero un programa de consola para llevar mi lista de tareas&quot;
+python agente/flujo.py practica/tareas
+
+# ver el tablero
+python agente/flujo.py practica/tareas --estado
+
+# un solo rol, una sola tarea
+python agente/agente.py programador practica/tareas &quot;Haz solo el paso 2 del plan de docs/02-diseno.md&quot;
+
+# empezar un proyecto de cero: borra su carpeta
+</code></pre>
+<h2>Qué queda en cada proyecto</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>estado.json</code></td>
+<td>El tablero: en qué fase va y cuántas correcciones hubo</td>
+</tr>
+<tr>
+<td><code>bitacora.jsonl</code></td>
+<td>Todo lo que hicieron los agentes y lo que tú decidiste</td>
+</tr>
+<tr>
+<td><code>docs/01-requisitos.md</code></td>
+<td>Requisitos aprobados</td>
+</tr>
+<tr>
+<td><code>docs/02-diseno.md</code></td>
+<td>Diseño aprobado</td>
+</tr>
+<tr>
+<td><code>docs/04-informe-pruebas.md</code></td>
+<td>Informe del probador</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>Las pruebas</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="codigo">
+<h1>Código del agente</h1>
+<p>Tres archivos, sin dependencias. Son material de estudio: ábrelos y léelos enteros.</p>
+<h2>agente.py</h2>
+<p>Agente mínimo para aprender: un modelo local, unas pocas herramientas y control en cada paso.</p>
+<details><summary>Ver el código de <code>agente/agente.py</code></summary><pre><code>&quot;&quot;&quot;Agente mínimo para aprender: un modelo local, unas pocas herramientas y control en cada paso.
+
+Habla con cualquier servidor compatible con la API de OpenAI (Ollama, LM Studio, llama.cpp).
+Solo usa la biblioteca estándar de Python.
+
+Variables de entorno:
+  AGENTE_URL     dirección del servidor   (por defecto http://localhost:11434/v1, la de Ollama)
+  AGENTE_MODELO  nombre del modelo        (por defecto qwen2.5-coder:7b)
+
+Uso rápido:
+  python agente/agente.py programador practica/mi-proyecto &quot;Crea calculadora.py con una función sumar&quot;
+&quot;&quot;&quot;
+import datetime
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+URL = os.environ.get(&quot;AGENTE_URL&quot;, &quot;http://localhost:11434/v1&quot;)
+MODELO = os.environ.get(&quot;AGENTE_MODELO&quot;, &quot;qwen2.5-coder:7b&quot;)
+ROLES = Path(__file__).parent.parent / &quot;roles&quot;
+MAX_PASOS = 20          # control: el agente no puede dar vueltas sin fin
+MAX_TEXTO = 6000        # lo que se le devuelve al modelo de un archivo o de las pruebas
+
+# Control: qué puede hacer cada rol. &quot;escribe&quot; limita en qué carpetas puede escribir.
+PERMISOS = {
+    &quot;analista&quot;:    {&quot;herramientas&quot;: [&quot;listar&quot;, &quot;leer_archivo&quot;], &quot;escribe&quot;: []},
+    &quot;disenador&quot;:   {&quot;herramientas&quot;: [&quot;listar&quot;, &quot;leer_archivo&quot;], &quot;escribe&quot;: []},
+    &quot;programador&quot;: {&quot;herramientas&quot;: [&quot;listar&quot;, &quot;leer_archivo&quot;, &quot;escribir_archivo&quot;, &quot;ejecutar_pruebas&quot;], &quot;escribe&quot;: [&quot;&quot;]},
+    &quot;probador&quot;:    {&quot;herramientas&quot;: [&quot;listar&quot;, &quot;leer_archivo&quot;, &quot;escribir_archivo&quot;, &quot;ejecutar_pruebas&quot;], &quot;escribe&quot;: [&quot;tests/&quot;]},
+}
+
+DESCRIPCION = {
+    &quot;listar&quot;: (&quot;Lista los archivos de una carpeta del proyecto.&quot;,
+               {&quot;carpeta&quot;: &quot;Carpeta relativa al proyecto. Usa &#x27;.&#x27; para la raíz.&quot;}),
+    &quot;leer_archivo&quot;: (&quot;Devuelve el contenido de un archivo del proyecto.&quot;,
+                     {&quot;ruta&quot;: &quot;Ruta relativa al proyecto.&quot;}),
+    &quot;escribir_archivo&quot;: (&quot;Crea o reemplaza un archivo del proyecto con el contenido completo.&quot;,
+                         {&quot;ruta&quot;: &quot;Ruta relativa al proyecto.&quot;, &quot;contenido&quot;: &quot;Contenido completo del archivo.&quot;}),
+    &quot;ejecutar_pruebas&quot;: (&quot;Ejecuta las pruebas del proyecto (python -m unittest) y devuelve el resultado.&quot;, {}),
+}
+
+
+def esquema(nombre):
+    &quot;&quot;&quot;La descripción de una herramienta, en el formato que espera el modelo.&quot;&quot;&quot;
+    texto, campos = DESCRIPCION[nombre]
+    return {&quot;type&quot;: &quot;function&quot;, &quot;function&quot;: {
+        &quot;name&quot;: nombre, &quot;description&quot;: texto,
+        &quot;parameters&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;required&quot;: list(campos),
+                       &quot;properties&quot;: {c: {&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: d} for c, d in campos.items()}}}}
+
+
+def preguntar(mensajes, herramientas=None):
+    &quot;&quot;&quot;Envía la conversación al modelo local y devuelve su mensaje de respuesta.&quot;&quot;&quot;
+    cuerpo = {&quot;model&quot;: MODELO, &quot;messages&quot;: mensajes, &quot;temperature&quot;: 0.2}
+    if herramientas:
+        cuerpo[&quot;tools&quot;] = herramientas
+    pedido = urllib.request.Request(URL + &quot;/chat/completions&quot;, data=json.dumps(cuerpo).encode(&quot;utf-8&quot;),
+                                    headers={&quot;Content-Type&quot;: &quot;application/json&quot;})
+    try:
+        with urllib.request.urlopen(pedido, timeout=900) as respuesta:
+            return json.load(respuesta)[&quot;choices&quot;][0][&quot;message&quot;]
+    except urllib.error.HTTPError as error:
+        sys.exit(f&quot;El servidor respondió {error.code}: {error.read().decode(&#x27;utf-8&#x27;, &#x27;replace&#x27;)[:300]}&quot;)
+    except urllib.error.URLError as error:
+        sys.exit(f&quot;No puedo hablar con el modelo en {URL} ({error.reason}). ¿Está encendido el servidor?&quot;)
+
+
+class Agente:
+    def __init__(self, rol, proyecto, modelo=preguntar, confirmar=None, bitacora=None):
+        self.rol = rol
+        self.proyecto = Path(proyecto).resolve()
+        self.modelo = modelo
+        self.confirmar = confirmar or (lambda pregunta: input(pregunta + &quot; [s/n] &quot;).strip().lower().startswith(&quot;s&quot;))
+        self.bitacora = Path(bitacora) if bitacora else self.proyecto / &quot;bitacora.jsonl&quot;
+        self.permisos = PERMISOS[rol]
+        self.instrucciones = (ROLES / f&quot;{rol}.md&quot;).read_text(encoding=&quot;utf-8&quot;)
+
+    # ---------- control ----------
+    def anotar(self, tipo, **datos):
+        &quot;&quot;&quot;Cada paso queda escrito: quién, cuándo y qué hizo.&quot;&quot;&quot;
+        linea = {&quot;hora&quot;: datetime.datetime.now().isoformat(timespec=&quot;seconds&quot;), &quot;rol&quot;: self.rol, &quot;tipo&quot;: tipo, **datos}
+        with self.bitacora.open(&quot;a&quot;, encoding=&quot;utf-8&quot;) as archivo:
+            archivo.write(json.dumps(linea, ensure_ascii=False) + &quot;\n&quot;)
+
+    def dentro(self, ruta):
+        &quot;&quot;&quot;Convierte una ruta del modelo en una ruta real, sin dejarla salir del proyecto.&quot;&quot;&quot;
+        destino = (self.proyecto / ruta).resolve()
+        if destino != self.proyecto and self.proyecto not in destino.parents:
+            raise PermissionError(f&quot;&#x27;{ruta}&#x27; está fuera del proyecto.&quot;)
+        return destino
+
+    # ---------- herramientas ----------
+    def listar(self, carpeta=&quot;.&quot;):
+        base = self.dentro(carpeta)
+        nombres = sorted(str(p.relative_to(self.proyecto)).replace(&quot;\\&quot;, &quot;/&quot;) + (&quot;/&quot; if p.is_dir() else &quot;&quot;)
+                         for p in base.iterdir() if p.name not in (&quot;__pycache__&quot;, &quot;.git&quot;))
+        return &quot;\n&quot;.join(nombres) or &quot;(carpeta vacía)&quot;
+
+    def leer_archivo(self, ruta):
+        return self.dentro(ruta).read_text(encoding=&quot;utf-8&quot;)[:MAX_TEXTO]
+
+    def escribir_archivo(self, ruta, contenido):
+        destino = self.dentro(ruta)
+        relativa = str(destino.relative_to(self.proyecto)).replace(&quot;\\&quot;, &quot;/&quot;)
+        if not any(relativa.startswith(carpeta) for carpeta in self.permisos[&quot;escribe&quot;]):
+            raise PermissionError(f&quot;El rol {self.rol} no puede escribir en &#x27;{relativa}&#x27;.&quot;)
+        accion = &quot;Reemplazar&quot; if destino.exists() else &quot;Crear&quot;
+        if not self.confirmar(f&quot;{accion} {relativa} ({len(contenido.splitlines())} líneas)?&quot;):
+            return &quot;La persona no aprobó este cambio. Pregunta qué prefiere o propón otra cosa.&quot;
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(contenido, encoding=&quot;utf-8&quot;)
+        return f&quot;Archivo {relativa} guardado.&quot;
+
+    def ejecutar_pruebas(self):
+        try:
+            hecho = subprocess.run([sys.executable, &quot;-m&quot;, &quot;unittest&quot;, &quot;discover&quot;, &quot;-s&quot;, &quot;tests&quot;], cwd=self.proyecto,
+                                   capture_output=True, text=True, encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;, timeout=120)
+        except subprocess.TimeoutExpired:
+            return &quot;Las pruebas tardaron más de 120 segundos y se detuvieron.&quot;
+        return (f&quot;Código de salida: {hecho.returncode}\n&quot; + hecho.stdout + hecho.stderr)[-MAX_TEXTO:]
+
+    def usar(self, nombre, argumentos):
+        &quot;&quot;&quot;Ejecuta una herramienta pedida por el modelo. Un error vuelve como texto: el modelo puede corregirse.&quot;&quot;&quot;
+        if nombre not in self.permisos[&quot;herramientas&quot;]:
+            return f&quot;Error: el rol {self.rol} no tiene la herramienta &#x27;{nombre}&#x27;.&quot;
+        try:
+            return str(getattr(self, nombre)(**argumentos))
+        except Exception as error:
+            return f&quot;Error: {type(error).__name__}: {error}&quot;
+
+    # ---------- el ciclo del agente ----------
+    def trabajar(self, tarea, mensajes=None):
+        &quot;&quot;&quot;Pensar, usar una herramienta, mirar el resultado y repetir. Devuelve (respuesta final, conversación).&quot;&quot;&quot;
+        if mensajes is None:
+            mensajes = [{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: self.instrucciones}]
+        mensajes.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: tarea})
+        herramientas = [esquema(n) for n in self.permisos[&quot;herramientas&quot;]]
+        self.anotar(&quot;tarea&quot;, texto=tarea[:500])
+        for paso in range(1, MAX_PASOS + 1):
+            respuesta = self.modelo(mensajes, herramientas)
+            mensajes.append(respuesta)
+            llamadas = respuesta.get(&quot;tool_calls&quot;) or []
+            if not llamadas:
+                texto = respuesta.get(&quot;content&quot;) or &quot;&quot;
+                self.anotar(&quot;respuesta&quot;, paso=paso, texto=texto[:500])
+                return texto, mensajes
+            for llamada in llamadas:
+                nombre = llamada[&quot;function&quot;][&quot;name&quot;]
+                try:
+                    argumentos = llamada[&quot;function&quot;].get(&quot;arguments&quot;) or {}
+                    if isinstance(argumentos, str):
+                        argumentos = json.loads(argumentos or &quot;{}&quot;)
+                    resultado = self.usar(nombre, argumentos)
+                except json.JSONDecodeError:
+                    argumentos, resultado = {}, &quot;Error: los argumentos no son JSON válido.&quot;
+                resumen = {c: (v if len(str(v)) &lt; 120 else str(v)[:120] + &quot;…&quot;) for c, v in argumentos.items()}
+                self.anotar(&quot;herramienta&quot;, paso=paso, nombre=nombre, argumentos=resumen, resultado=resultado[:300])
+                print(f&quot;  [{self.rol}] {nombre}({&#x27;, &#x27;.join(f&#x27;{c}={v!r}&#x27; for c, v in resumen.items() if c != &#x27;contenido&#x27;)})&quot;)
+                mensajes.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: llamada.get(&quot;id&quot;, &quot;&quot;), &quot;content&quot;: resultado})
+        self.anotar(&quot;limite&quot;, pasos=MAX_PASOS)
+        return f&quot;Me detuve: llegué al límite de {MAX_PASOS} pasos sin terminar.&quot;, mensajes
+
+
+if __name__ == &quot;__main__&quot;:
+    if len(sys.argv) &lt; 4 or sys.argv[1] not in PERMISOS:
+        sys.exit(f&quot;Uso: python agente/agente.py &lt;{&#x27;|&#x27;.join(PERMISOS)}&gt; &lt;carpeta del proyecto&gt; \&quot;&lt;tarea&gt;\&quot;&quot;)
+    carpeta = Path(sys.argv[2])
+    carpeta.mkdir(parents=True, exist_ok=True)
+    final, _ = Agente(sys.argv[1], carpeta).trabajar(sys.argv[3])
+    print(&quot;\n&quot; + final)
+</code></pre></details>
+<h2>flujo.py</h2>
+<p>Flujo completo con control: requisitos -&gt; diseño -&gt; implementación -&gt; pruebas.</p>
+<div class="orden"><code>python agente/flujo.py practica/tareas &quot;Quiero un programa de consola para llevar mi lista de tareas&quot;</code><button type="button" data-copiar="python agente/flujo.py practica/tareas &quot;Quiero un programa de consola para llevar mi lista de tareas&quot;">Copiar</button></div>
+<details><summary>Ver el código de <code>agente/flujo.py</code></summary><pre><code>&quot;&quot;&quot;Flujo completo con control: requisitos -&gt; diseño -&gt; implementación -&gt; pruebas.
+
+Cada fase la hace un rol distinto. Al terminar una fase, el agente se detiene y una persona
+aprueba, corrige o rechaza. Nada avanza sin esa aprobación. El estado se guarda en
+estado.json dentro del proyecto, así que se puede cerrar y continuar otro día.
+
+Uso:
+  python agente/flujo.py practica/mi-proyecto &quot;Quiero un programa que lleve mi lista de tareas&quot;
+  python agente/flujo.py practica/mi-proyecto            (continúa donde quedó)
+  python agente/flujo.py practica/mi-proyecto --estado   (solo muestra el tablero)
+&quot;&quot;&quot;
+import datetime
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from agente import Agente  # noqa: E402
+
+# fase, rol, documento que produce (None = produce código, no un documento)
+FASES = [
+    (&quot;requisitos&quot;, &quot;analista&quot;, &quot;docs/01-requisitos.md&quot;),
+    (&quot;diseno&quot;, &quot;disenador&quot;, &quot;docs/02-diseno.md&quot;),
+    (&quot;implementacion&quot;, &quot;programador&quot;, None),
+    (&quot;pruebas&quot;, &quot;probador&quot;, &quot;docs/04-informe-pruebas.md&quot;),
+]
+MAX_PREGUNTAS = 5       # rondas de preguntas del analista
+MAX_VUELTAS = 3         # veces que se puede pedir una corrección en una fase
+
+
+def cargar(proyecto):
+    archivo = proyecto / &quot;estado.json&quot;
+    if archivo.exists():
+        return json.loads(archivo.read_text(encoding=&quot;utf-8&quot;))
+    return {&quot;pedido&quot;: &quot;&quot;, &quot;fases&quot;: {nombre: {&quot;estado&quot;: &quot;pendiente&quot;} for nombre, _, _ in FASES}}
+
+
+def guardar(proyecto, estado):
+    (proyecto / &quot;estado.json&quot;).write_text(json.dumps(estado, ensure_ascii=False, indent=2), encoding=&quot;utf-8&quot;)
+
+
+def tablero(estado):
+    marcas = {&quot;pendiente&quot;: &quot;[ ]&quot;, &quot;en curso&quot;: &quot;[~]&quot;, &quot;aprobada&quot;: &quot;[x]&quot;, &quot;rechazada&quot;: &quot;[!]&quot;}
+    lineas = [f&quot;Pedido: {estado[&#x27;pedido&#x27;]}&quot;]
+    for nombre, rol, _ in FASES:
+        fase = estado[&quot;fases&quot;][nombre]
+        extra = f&quot;  (aprobada {fase[&#x27;fecha&#x27;]}, {fase.get(&#x27;vueltas&#x27;, 0)} correcciones)&quot; if fase[&quot;estado&quot;] == &quot;aprobada&quot; else &quot;&quot;
+        lineas.append(f&quot;  {marcas[fase[&#x27;estado&#x27;]]} {nombre:15} {rol}{extra}&quot;)
+    return &quot;\n&quot;.join(lineas)
+
+
+def contexto(proyecto, estado):
+    &quot;&quot;&quot;Lo que recibe cada fase: el pedido y los documentos ya aprobados.&quot;&quot;&quot;
+    partes = [&quot;PEDIDO DE LA PERSONA:\n&quot; + estado[&quot;pedido&quot;]]
+    for _, _, documento in FASES:
+        if documento and (proyecto / documento).exists():
+            partes.append(f&quot;DOCUMENTO APROBADO {documento}:\n&quot; + (proyecto / documento).read_text(encoding=&quot;utf-8&quot;))
+    return &quot;\n\n&quot;.join(partes)
+
+
+def hacer_fase(proyecto, estado, nombre, rol, documento, modelo=None, entrada=input, confirmar=None):
+    &quot;&quot;&quot;Ejecuta una fase hasta que la persona la aprueba. Devuelve True si quedó aprobada.&quot;&quot;&quot;
+    opciones = {&quot;confirmar&quot;: confirmar}
+    if modelo:
+        opciones[&quot;modelo&quot;] = modelo
+    agente = Agente(rol, proyecto, **opciones)
+    fase = estado[&quot;fases&quot;][nombre]
+    fase.update(estado=&quot;en curso&quot;, vueltas=fase.get(&quot;vueltas&quot;, 0))
+    guardar(proyecto, estado)
+    print(f&quot;\n=== Fase: {nombre} (rol: {rol}) ===&quot;)
+    texto, mensajes = agente.trabajar(contexto(proyecto, estado) + f&quot;\n\nHaz ahora tu parte: fase de {nombre}.&quot;)
+
+    # El analista puede preguntar antes de escribir. Su documento final empieza con &quot;# Requisitos&quot;.
+    preguntas = 0
+    while nombre == &quot;requisitos&quot; and &quot;# Requisitos&quot; not in texto and preguntas &lt; MAX_PREGUNTAS:
+        preguntas += 1
+        print(&quot;\n&quot; + texto)
+        respuesta = entrada(&quot;\nTu respuesta: &quot;)
+        ultima = &quot; Es la última ronda: escribe ya el documento.&quot; if preguntas == MAX_PREGUNTAS else &quot;&quot;
+        texto, mensajes = agente.trabajar(respuesta + ultima, mensajes)
+
+    while True:
+        if documento:
+            destino = proyecto / documento
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            destino.write_text(texto.strip() + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+            print(f&quot;\n{texto}\n\nGuardado en {documento}.&quot;)
+        else:
+            print(&quot;\n&quot; + texto)
+        decision = entrada(&quot;\n¿Apruebas esta fase? s = sí, n = rechazar y parar, o escribe qué hay que corregir: &quot;).strip()
+        agente.anotar(&quot;decision&quot;, fase=nombre, texto=decision[:300])
+        if decision.lower() in (&quot;s&quot;, &quot;si&quot;, &quot;sí&quot;):
+            fase.update(estado=&quot;aprobada&quot;, fecha=datetime.date.today().isoformat())
+            guardar(proyecto, estado)
+            return True
+        if decision.lower() in (&quot;n&quot;, &quot;no&quot;, &quot;&quot;) or fase[&quot;vueltas&quot;] &gt;= MAX_VUELTAS:
+            fase[&quot;estado&quot;] = &quot;rechazada&quot;
+            guardar(proyecto, estado)
+            print(&quot;Fase rechazada. El flujo se detiene aquí.&quot; if decision.lower() in (&quot;n&quot;, &quot;no&quot;, &quot;&quot;)
+                  else f&quot;Ya van {MAX_VUELTAS} correcciones: conviene revisar el pedido o la fase anterior.&quot;)
+            return False
+        fase[&quot;vueltas&quot;] += 1
+        guardar(proyecto, estado)
+        texto, mensajes = agente.trabajar(&quot;La persona pide esta corrección: &quot; + decision +
+                                          &quot;\nEntrega de nuevo el resultado completo y corregido.&quot;, mensajes)
+
+
+def correr(proyecto, pedido=None, modelo=None, entrada=input, confirmar=None):
+    proyecto = Path(proyecto)
+    proyecto.mkdir(parents=True, exist_ok=True)
+    estado = cargar(proyecto)
+    if pedido:
+        estado[&quot;pedido&quot;] = pedido
+    if not estado[&quot;pedido&quot;]:
+        sys.exit(&quot;Falta el pedido. Escríbelo entre comillas después de la carpeta.&quot;)
+    guardar(proyecto, estado)
+    for nombre, rol, documento in FASES:
+        if estado[&quot;fases&quot;][nombre][&quot;estado&quot;] == &quot;aprobada&quot;:
+            continue
+        if not hacer_fase(proyecto, estado, nombre, rol, documento, modelo, entrada, confirmar):
+            break
+    print(&quot;\n&quot; + tablero(estado))
+    return estado
+
+
+if __name__ == &quot;__main__&quot;:
+    if len(sys.argv) &lt; 2:
+        sys.exit(__doc__)
+    if &quot;--estado&quot; in sys.argv:
+        print(tablero(cargar(Path(sys.argv[1]))))
+    else:
+        correr(sys.argv[1], sys.argv[2] if len(sys.argv) &gt; 2 else None)
+</code></pre></details>
+<h2>prueba_agente.py</h2>
+<p>Pruebas del agente sin modelo real: un modelo de mentira responde lo que le decimos.</p>
+<div class="orden"><code>python agente/prueba_agente.py</code><button type="button" data-copiar="python agente/prueba_agente.py">Copiar</button></div>
+<details><summary>Ver el código de <code>agente/prueba_agente.py</code></summary><pre><code>&quot;&quot;&quot;Pruebas del agente sin modelo real: un modelo de mentira responde lo que le decimos.
+
+  python agente/prueba_agente.py
+&quot;&quot;&quot;
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import flujo  # noqa: E402
+from agente import Agente  # noqa: E402
+
+
+def llamada(nombre, **argumentos):
+    return {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: None,
+            &quot;tool_calls&quot;: [{&quot;id&quot;: &quot;1&quot;, &quot;type&quot;: &quot;function&quot;, &quot;function&quot;: {&quot;name&quot;: nombre, &quot;arguments&quot;: json.dumps(argumentos)}}]}
+
+
+def texto(contenido):
+    return {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: contenido}
+
+
+def guion(*respuestas):
+    &quot;&quot;&quot;Un modelo de mentira que devuelve, en orden, las respuestas dadas.&quot;&quot;&quot;
+    cola = list(respuestas)
+    return lambda mensajes, herramientas=None: cola.pop(0)
+
+
+class PruebasAgente(unittest.TestCase):
+    def setUp(self):
+        self.carpeta = tempfile.TemporaryDirectory()
+        self.proyecto = Path(self.carpeta.name)
+        self.addCleanup(self.carpeta.cleanup)
+
+    def agente(self, rol, modelo, aprobar=True):
+        return Agente(rol, self.proyecto, modelo=modelo, confirmar=lambda pregunta: aprobar)
+
+    def test_escribe_y_deja_bitacora(self):
+        final, _ = self.agente(&quot;programador&quot;, guion(llamada(&quot;escribir_archivo&quot;, ruta=&quot;hola.py&quot;, contenido=&quot;x = 1\n&quot;),
+                                                    texto(&quot;Listo.&quot;))).trabajar(&quot;Crea hola.py&quot;)
+        self.assertEqual(final, &quot;Listo.&quot;)
+        self.assertEqual((self.proyecto / &quot;hola.py&quot;).read_text(encoding=&quot;utf-8&quot;), &quot;x = 1\n&quot;)
+        tipos = [json.loads(l)[&quot;tipo&quot;] for l in (self.proyecto / &quot;bitacora.jsonl&quot;).read_text(encoding=&quot;utf-8&quot;).splitlines()]
+        self.assertEqual(tipos, [&quot;tarea&quot;, &quot;herramienta&quot;, &quot;respuesta&quot;])
+
+    def test_no_sale_del_proyecto(self):
+        _, mensajes = self.agente(&quot;programador&quot;, guion(llamada(&quot;escribir_archivo&quot;, ruta=&quot;../fuera.txt&quot;, contenido=&quot;x&quot;),
+                                                       texto(&quot;fin&quot;))).trabajar(&quot;x&quot;)
+        self.assertIn(&quot;fuera del proyecto&quot;, mensajes[-2][&quot;content&quot;])
+        self.assertFalse((self.proyecto.parent / &quot;fuera.txt&quot;).exists())
+
+    def test_el_analista_no_escribe(self):
+        _, mensajes = self.agente(&quot;analista&quot;, guion(llamada(&quot;escribir_archivo&quot;, ruta=&quot;a.py&quot;, contenido=&quot;x&quot;),
+                                                    texto(&quot;fin&quot;))).trabajar(&quot;x&quot;)
+        self.assertIn(&quot;no tiene la herramienta&quot;, mensajes[-2][&quot;content&quot;])
+
+    def test_el_probador_solo_escribe_en_tests(self):
+        _, mensajes = self.agente(&quot;probador&quot;, guion(llamada(&quot;escribir_archivo&quot;, ruta=&quot;app.py&quot;, contenido=&quot;x&quot;),
+                                                    llamada(&quot;escribir_archivo&quot;, ruta=&quot;tests/test_a.py&quot;, contenido=&quot;x&quot;),
+                                                    texto(&quot;fin&quot;))).trabajar(&quot;x&quot;)
+        self.assertIn(&quot;no puede escribir&quot;, mensajes[-4][&quot;content&quot;])
+        self.assertTrue((self.proyecto / &quot;tests&quot; / &quot;test_a.py&quot;).exists())
+
+    def test_sin_aprobacion_no_escribe(self):
+        self.agente(&quot;programador&quot;, guion(llamada(&quot;escribir_archivo&quot;, ruta=&quot;a.py&quot;, contenido=&quot;x&quot;), texto(&quot;fin&quot;)),
+                    aprobar=False).trabajar(&quot;x&quot;)
+        self.assertFalse((self.proyecto / &quot;a.py&quot;).exists())
+
+    def test_se_detiene_en_el_limite(self):
+        final, _ = self.agente(&quot;programador&quot;, lambda m, h=None: llamada(&quot;listar&quot;, carpeta=&quot;.&quot;)).trabajar(&quot;x&quot;)
+        self.assertIn(&quot;límite&quot;, final)
+
+    def test_ejecuta_las_pruebas_del_proyecto(self):
+        (self.proyecto / &quot;tests&quot;).mkdir()
+        (self.proyecto / &quot;tests&quot; / &quot;test_uno.py&quot;).write_text(
+            &quot;import unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual(1 + 1, 2)\n&quot;,
+            encoding=&quot;utf-8&quot;)
+        self.assertIn(&quot;Código de salida: 0&quot;, self.agente(&quot;probador&quot;, None).ejecutar_pruebas())
+
+    def test_flujo_completo_con_aprobaciones(self):
+        modelo = guion(
+            texto(&quot;¿Quién va a usar el programa?&quot;),                       # el analista pregunta
+            texto(&quot;# Requisitos\n\nR1. Sumar dos números.&quot;),
+            texto(&quot;# Diseño\n\nUn archivo suma.py con sumar(a, b).&quot;),
+            texto(&quot;# Diseño\n\nUn archivo suma.py con sumar(a, b). Sin clases.&quot;),   # tras una corrección
+            llamada(&quot;escribir_archivo&quot;, ruta=&quot;suma.py&quot;, contenido=&quot;def sumar(a, b):\n    return a + b\n&quot;),
+            texto(&quot;Hecho: suma.py.&quot;),
+            texto(&quot;# Informe de pruebas\n\nTodo pasa.&quot;),
+        )
+        respuestas = iter([&quot;Yo.&quot;, &quot;s&quot;, &quot;Sin clases, por favor&quot;, &quot;s&quot;, &quot;s&quot;, &quot;s&quot;])
+        estado = flujo.correr(self.proyecto, &quot;Quiero sumar&quot;, modelo=modelo,
+                              entrada=lambda pregunta: next(respuestas), confirmar=lambda pregunta: True)
+        self.assertTrue(all(f[&quot;estado&quot;] == &quot;aprobada&quot; for f in estado[&quot;fases&quot;].values()))
+        self.assertEqual(estado[&quot;fases&quot;][&quot;diseno&quot;][&quot;vueltas&quot;], 1)
+        self.assertIn(&quot;Sin clases&quot;, (self.proyecto / &quot;docs&quot; / &quot;02-diseno.md&quot;).read_text(encoding=&quot;utf-8&quot;))
+        self.assertTrue((self.proyecto / &quot;suma.py&quot;).exists())
+
+    def test_rechazar_detiene_el_flujo(self):
+        estado = flujo.correr(self.proyecto, &quot;x&quot;, modelo=guion(texto(&quot;# Requisitos\n\nR1.&quot;)),
+                              entrada=lambda pregunta: &quot;n&quot;, confirmar=lambda pregunta: True)
+        self.assertEqual(estado[&quot;fases&quot;][&quot;requisitos&quot;][&quot;estado&quot;], &quot;rechazada&quot;)
+        self.assertEqual(estado[&quot;fases&quot;][&quot;diseno&quot;][&quot;estado&quot;], &quot;pendiente&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()
+</code></pre></details>
+</section>
+<section id="progreso">
+<h1>Progreso</h1>
+<h2>Lecciones</h2>
+<ul>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-0"> <span>1. Qué es un agente: pruebas en <code>OK</code> y ciclo entendido</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-1"> <span>2. El modelo local: instalado y primera prueba real hecha</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-2"> <span>3. Capacitar al agente: una regla cambiada y comparada</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-3"> <span>4. Requisitos: documento aprobado con al menos una corrección</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-4"> <span>5. Diseño: tabla de trazabilidad hecha a mano</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-5"> <span>6. Implementación: código leído archivo por archivo</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-6"> <span>7. Pruebas: informe comprobado ejecutando las pruebas yo mismo</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-7"> <span>8. Control: cadena completa revisada y rol <code>revisor</code> agregado</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-8"> <span>Proyecto final terminado, con sus medidas</span></label></li>
+</ul>
+<h2>Mi equipo</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Dato</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modelo local elegido</td>
+<td></td>
+</tr>
+<tr>
+<td>Cuánto tarda en responder una frase</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2>Medidas por proyecto</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Proyecto</th>
+<th>Fecha</th>
+<th>Correcciones (req / dis / imp / pru)</th>
+<th>Archivos rechazados</th>
+<th>Pruebas que pasan</th>
+<th>Fallas que encontré yo</th>
+<th>Tiempo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2>Cambios a los roles</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Rol</th>
+<th>Qué falló</th>
+<th>Regla que cambié</th>
+<th>¿Mejoró?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2>Notas</h2>
+<p>Fecha, qué hice, qué no entendí.</p><h2>Mis notas</h2><p class="nota">Las casillas y estas notas se guardan en este navegador (no en el archivo <code>progreso.md</code>).</p><textarea id="notas" rows="10" placeholder="Fecha, qué hice, qué no entendí..."></textarea>
+</section>
+</main>
+</div>
+<script>
+document.documentElement.classList.add("js");
+// Cambia el icono y el texto de un botón del menú.
+window.rotular = (boton, icono, texto) => {
+  boton.querySelector("use").setAttribute("href", "#i-" + icono);
+  boton.querySelector(".txt").textContent = texto;
+};
+const secciones = [...document.querySelectorAll("section")];
+const enlaces = [...document.querySelectorAll(".enlaces a")];
+function mostrar() {
+  const id = location.hash.slice(1);
+  const actual = secciones.find(s => s.id === id) || secciones[0];
+  secciones.forEach(s => s.classList.toggle("visible", s === actual));
+  enlaces.forEach(a => a.classList.toggle("activo", a.getAttribute("href") === "#" + actual.id));
+  window.scrollTo(0, 0);
+  const marcado = enlaces.find(a => a.classList.contains("activo"));
+  if (marcado && marcado.parentElement.scrollWidth > marcado.parentElement.clientWidth)
+    marcado.parentElement.scrollLeft = marcado.offsetLeft - marcado.parentElement.clientWidth / 2 + marcado.offsetWidth / 2;
+}
+addEventListener("hashchange", mostrar);
+mostrar();
+
+let datos = {};
+try { datos = JSON.parse(localStorage.getItem("agentes") || "{}"); } catch (e) {}
+const guardar = () => { try { localStorage.setItem("agentes", JSON.stringify(datos)); } catch (e) {} };
+const todas = [...document.querySelectorAll("input[data-id]")];
+const casillas = todas.filter(c => c.dataset.id.startsWith("progreso.md"));   // el avance cuenta solo la página Progreso
+function avance() {
+  const hechas = casillas.filter(c => c.checked).length;
+  document.getElementById("avance").textContent = hechas + " de " + casillas.length + " pasos";
+  document.getElementById("barra").style.width = (100 * hechas / casillas.length) + "%";
+}
+todas.forEach(c => {
+  c.checked = !!datos[c.dataset.id];
+  c.addEventListener("change", () => { datos[c.dataset.id] = c.checked; guardar(); avance(); });
+});
+avance();
+const limpiarListas = document.getElementById("limpiar-listas");
+if (limpiarListas) limpiarListas.addEventListener("click", () => {
+  todas.filter(c => c.dataset.id.startsWith("plantillas/")).forEach(c => { c.checked = false; delete datos[c.dataset.id]; });
+  guardar();
+});
+const notas = document.getElementById("notas");
+notas.value = datos.notas || "";
+notas.addEventListener("input", () => { datos.notas = notas.value; guardar(); });
+document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener("click", () => {
+  navigator.clipboard.writeText(b.dataset.copiar).then(() => {
+    b.textContent = "Copiado"; setTimeout(() => b.textContent = "Copiar", 1500);
+  });
+}));
+</script>
+<script>window.GRABADO = {};</script>
+<script>// Música de fondo opcional. Tres fuentes, que se eligen en una lista y se recuerdan:
+//   - "libre": pistas con licencia libre guardadas en musica/ (funcionan sin internet);
+//   - "compuesta": música generada en el navegador (Web Audio), sin archivos;
+//   - "youtube": un video incrustado de YouTube (necesita internet).
+// La pieza compuesta se compone una vez, se guarda en memoria como audio y la reproduce un <audio> en bucle:
+// así sigue sonando al cambiar de ventana o con el celular bloqueado, cosa que el navegador no
+// permite a un programa que va tocando nota por nota.
+// (window.sonido, al final, viene del sitio de origen y aquí no se usa.)
+(function () {
+  if (typeof document === "undefined") return;
+  const boton = document.getElementById("musica");
+  const Contexto = window.AudioContext || window.webkitAudioContext;
+  const Fuera = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!boton || !Contexto) { if (boton) boton.hidden = true; return; }
+
+  const frecuencia = midi => 440 * Math.pow(2, (midi - 69) / 12);
+  const ACORDES = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 55, 59, 64], [55, 59, 62, 64]];
+  const PASO = 0.42;                                  // segundos; 16 pasos por acorde
+  const PASOS = 16 * ACORDES.length * 4;              // la pieza: cuatro vueltas a los acordes
+  const LARGO = PASOS * PASO, COLA = 4;               // la cola (ecos finales) se mezcla con el inicio
+  const VOLUMEN = 0.8;
+
+  let ctx, salida, eco, reloj, siguiente = 0, paso = 0;   // sonido en directo (laboratorio)
+  let activo = false, preparando = false, pista = null, grabada = false, enVivo = false, subida;
+
+  // Pistas libres: Kevin MacLeod (incompetech.com), licencia CC BY 4.0. Ver musica/CREDITOS.md.
+  const PISTAS = [
+    ["Deliberate Thought", "musica/deliberate-thought.mp3"],
+    ["Floating Cities", "musica/floating-cities.mp3"],
+    ["Dreamy Flashback", "musica/dreamy-flashback.mp3"],
+    ["Chill Wave", "musica/chill-wave.mp3"],
+    ["Ether Vox", "musica/ether-vox.mp3"],
+    ["Dream Culture", "musica/dream-culture.mp3"],
+  ];
+  const VIDEO = "xAR6N9N8e6U";                        // "Music for Work — Deep Focus Mix", Chill Music Lab
+  const FUENTES = ["libre", "compuesta", "youtube"];
+  const caja = document.getElementById("musica-caja"), lista = document.getElementById("musica-cual");
+  const credito = document.getElementById("musica-credito"), video = document.getElementById("musica-yt");
+  let fuente = "libre", libre = null, numero = Math.floor(Math.random() * PISTAS.length);
+  let cambiando = false, aviso = "";
+  try { fuente = localStorage.getItem("agentes-musica") || fuente; } catch (e) {}
+  if (!FUENTES.includes(fuente)) fuente = "libre";
+  if (lista) lista.value = fuente;
+
+  // Volumen de la música (0 a 100), igual para las tres fuentes; se recuerda.
+  const barra = document.getElementById("musica-vol"), nivel = document.getElementById("musica-nivel");
+  const menos = document.getElementById("musica-menos"), mas = document.getElementById("musica-mas");
+  let volumen = 60;
+  try { const v = parseInt(localStorage.getItem("agentes-volumen"), 10); if (v >= 0 && v <= 100) volumen = v; } catch (e) {}
+  // Al video de YouTube se le habla con mensajes: es la forma oficial de mandar su reproductor.
+  // Sin "id" y "channel" el reproductor no hace caso a la orden (comprobado con setVolume).
+  function alVideo(orden, datos) {
+    const marco = video && video.querySelector("iframe");
+    if (!marco || !marco.contentWindow) return;
+    try { marco.contentWindow.postMessage(JSON.stringify(Object.assign({ event: orden, id: 1, channel: "widget" }, datos)), "https://www.youtube-nocookie.com"); } catch (e) {}
+  }
+  function aplicarVolumen() {
+    if (libre) libre.volume = volumen / 100;
+    if (pista && grabada) { clearInterval(subida); pista.volume = volumen / 100; }
+    alVideo("command", { func: "setVolume", args: [volumen] });
+    if (!nivel) return;
+    nivel.textContent = volumen + "%";
+    menos.disabled = volumen <= 0;
+    mas.disabled = volumen >= 100;
+  }
+  function cambiarVolumen(paso) {
+    volumen = Math.max(0, Math.min(100, volumen + paso));
+    try { localStorage.setItem("agentes-volumen", volumen); } catch (e) {}
+    aplicarVolumen();
+  }
+  if (menos) menos.addEventListener("click", () => cambiarVolumen(-10));
+  if (mas) mas.addEventListener("click", () => cambiarVolumen(10));
+
+  function nota(c, midi, cuando, dura, volumen, onda, ataque, destino) {
+    const osc = c.createOscillator(), gan = c.createGain();
+    osc.type = onda;
+    osc.frequency.value = frecuencia(midi);
+    gan.gain.setValueAtTime(0.0001, cuando);
+    gan.gain.linearRampToValueAtTime(volumen, cuando + ataque);
+    gan.gain.exponentialRampToValueAtTime(0.0001, cuando + dura);
+    osc.connect(gan);
+    gan.connect(destino);
+    osc.start(cuando);
+    osc.stop(cuando + dura + 0.05);
+  }
+
+  // Salida con una entrada de eco suave.
+  function cadena(c, volumen) {
+    const sal = c.createGain(), ent = c.createGain();
+    const retardo = c.createDelay(1), vuelta = c.createGain(), mezcla = c.createGain();
+    sal.gain.value = volumen;
+    sal.connect(c.destination);
+    retardo.delayTime.value = 0.33;
+    vuelta.gain.value = 0.35;
+    mezcla.gain.value = 0.5;
+    ent.connect(sal);
+    ent.connect(retardo);
+    retardo.connect(vuelta);
+    vuelta.connect(retardo);
+    retardo.connect(mezcla);
+    mezcla.connect(sal);
+    return { sal, ent };
+  }
+
+  // Las notas de un paso: el acorde de fondo al empezar cada compás y, a veces, una nota suelta.
+  function tocarPaso(c, k, cuando, sal, ent) {
+    const acorde = ACORDES[Math.floor(k / 16) % ACORDES.length], p = k % 16;
+    if (p === 0) acorde.forEach(m => nota(c, m, cuando, 16 * PASO + 1.5, 0.035, "sine", 1.6, sal));
+    if (Math.random() < (p % 2 === 0 ? 0.85 : 0.3)) {
+      const m = acorde[Math.floor(Math.random() * 4)] + (Math.random() < 0.5 ? 12 : 24);
+      nota(c, m, cuando, 1.4, 0.05, "triangle", 0.01, ent);
+    }
+  }
+
+  function wav(muestras, tasa) {
+    const datos = new DataView(new ArrayBuffer(44 + muestras.length * 2));
+    const letras = (pos, t) => { for (let i = 0; i < t.length; i++) datos.setUint8(pos + i, t.charCodeAt(i)); };
+    letras(0, "RIFF"); datos.setUint32(4, 36 + muestras.length * 2, true); letras(8, "WAVEfmt ");
+    datos.setUint32(16, 16, true); datos.setUint16(20, 1, true); datos.setUint16(22, 1, true);
+    datos.setUint32(24, tasa, true); datos.setUint32(28, tasa * 2, true);
+    datos.setUint16(32, 2, true); datos.setUint16(34, 16, true);
+    letras(36, "data"); datos.setUint32(40, muestras.length * 2, true);
+    for (let i = 0; i < muestras.length; i++)
+      datos.setInt16(44 + i * 2, Math.max(-1, Math.min(1, muestras[i])) * 32767, true);
+    return URL.createObjectURL(new Blob([datos], { type: "audio/wav" }));
+  }
+
+  // Compone la pieza entera fuera de línea y la devuelve como audio que empalma consigo mismo.
+  function grabar() {
+    let c, tasa = 24000;
+    try { c = new Fuera(1, Math.ceil((LARGO + COLA) * tasa), tasa); }
+    catch (e) { tasa = 44100; c = new Fuera(1, Math.ceil((LARGO + COLA) * tasa), tasa); }
+    const { sal, ent } = cadena(c, VOLUMEN);
+    for (let k = 0; k < PASOS; k++) tocarPaso(c, k, k * PASO, sal, ent);
+    return new Promise((bien, mal) => {
+      c.oncomplete = e => bien(e.renderedBuffer);
+      const promesa = c.startRendering();
+      if (promesa && promesa.catch) promesa.catch(mal);
+    }).then(bufer => {
+      const d = bufer.getChannelData(0), n = Math.round(LARGO * tasa);
+      for (let i = 0; i + n < d.length; i++) d[i] += d[n + i];
+      let pico = 0;
+      for (let i = 0; i < n; i++) pico = Math.max(pico, Math.abs(d[i]));
+      if (pico > 0) for (let i = 0; i < n; i++) d[i] *= 0.4 / pico;   // volumen parejo, sin saturar
+      return wav(d.subarray(0, n), tasa);
+    });
+  }
+
+  function pintar() {
+    window.rotular(boton, "nota", preparando && fuente === "compuesta" ? "Preparando…" : "Música");
+    boton.setAttribute("aria-pressed", activo);
+    boton.classList.toggle("elegido", activo);
+    if (barra) barra.hidden = !activo;
+    if (!caja) return;
+    caja.hidden = !activo && !aviso;
+    if (aviso) credito.textContent = aviso;
+    else if (fuente === "libre")
+      credito.innerHTML = "«" + PISTAS[numero][0] + "», de Kevin MacLeod (incompetech.com). Licencia " +
+        '<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>.';
+    else if (fuente === "youtube")
+      credito.textContent = "Video de Chill Music Lab en YouTube. Necesita internet y se corta al bloquear la pantalla.";
+    else credito.textContent = "Música generada por la página. Funciona sin internet.";
+  }
+
+  // Pistas libres: un <audio> que pasa de una pista a la siguiente.
+  function ponerPista() {
+    cambiando = true;
+    libre.src = PISTAS[numero][1];
+    if ("mediaSession" in navigator && window.MediaMetadata)
+      navigator.mediaSession.metadata = new MediaMetadata({ title: PISTAS[numero][0], artist: "Kevin MacLeod (incompetech.com)" });
+  }
+  function tocarLibre() {
+    if (!libre) {
+      libre = document.createElement("audio");
+      libre.preload = "none";
+      libre.volume = volumen / 100;
+      libre.addEventListener("ended", () => {
+        numero = (numero + 1) % PISTAS.length;
+        ponerPista();
+        libre.play().catch(() => {});
+        pintar();
+      });
+      libre.addEventListener("playing", () => { cambiando = false; });
+      libre.addEventListener("error", () => {
+        if (fuente !== "libre" || !activo) return;
+        apagar();
+        aviso = "No se pudo cargar la pista. Elige otra música o revisa la conexión.";
+        pintar();
+      });
+      libre.addEventListener("pause", () => {          // pausada desde fuera
+        if (activo && fuente === "libre" && !libre.ended && !cambiando) { activo = false; pintar(); }
+      });
+      libre.addEventListener("play", () => { if (!activo && fuente === "libre") { activo = true; pintar(); } });
+      document.body.append(libre);
+      ponerPista();
+    }
+    libre.play().catch(() => {});
+  }
+
+  // YouTube: el reproductor oficial, a la vista (no se descarga nada del video).
+  function tocarVideo() {
+    if (location.protocol === "file:" || navigator.onLine === false)
+      aviso = location.protocol === "file:"
+        ? "YouTube solo funciona en el sitio publicado, no al abrir el archivo desde el disco."
+        : "Sin internet: YouTube no está disponible. Elige otra música.";
+    video.hidden = false;
+    video.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + VIDEO + "?autoplay=1&loop=1&playlist=" + VIDEO +
+      "&enablejsapi=1" + (location.origin && location.origin !== "null" ? "&origin=" + encodeURIComponent(location.origin) : "") +
+      '" title="Música para concentrarse (YouTube)" allow="autoplay; encrypted-media; picture-in-picture" ' +
+      'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+    // El reproductor tarda en estar listo: se le dice el volumen al cargar y un poco después.
+    const marco = video.querySelector("iframe"), decir = () => { if (marco.isConnected) { alVideo("listening"); aplicarVolumen(); } };
+    marco.addEventListener("load", () => [0, 1500, 4000].forEach(ms => setTimeout(decir, ms)));
+  }
+
+  // Calla la fuente que esté sonando, sin cambiar si la música está activada.
+  function callar() {
+    clearInterval(subida);
+    clearInterval(reloj);
+    enVivo = false;
+    if (pista) pista.pause();
+    if (libre) { cambiando = true; libre.pause(); }
+    if (video) { video.innerHTML = ""; video.hidden = true; }
+  }
+
+  // Respaldo (navegadores sin grabación fuera de línea): toca en directo, como antes.
+  function programar() {
+    while (siguiente < ctx.currentTime + 0.6) {
+      tocarPaso(ctx, paso, siguiente, salida, eco);
+      siguiente += PASO;
+      paso++;
+    }
+  }
+  function tocarEnVivo() {
+    enVivo = true;
+    siguiente = ctx.currentTime + 0.1;
+    programar();
+    reloj = setInterval(programar, 200);
+  }
+
+  function sonar() {
+    if ("mediaSession" in navigator && window.MediaMetadata)
+      navigator.mediaSession.metadata = new MediaMetadata({ title: "Música ambiental", artist: "Agentes para desarrollo" });
+    clearInterval(subida);
+    pista.volume = 0;
+    const tope = volumen / 100;
+    subida = setInterval(() => {                       // entrada suave
+      pista.volume = Math.min(tope, pista.volume + 0.05);
+      if (pista.volume >= tope) clearInterval(subida);
+    }, 75);
+    return pista.play();
+  }
+
+  function encender() {
+    activo = true;
+    if (!ctx) {
+      ctx = new Contexto();
+      const partes = cadena(ctx, VOLUMEN);
+      salida = partes.sal;
+      eco = partes.ent;
+    }
+    ctx.resume();
+    aviso = "";
+    if (fuente === "libre") return tocarLibre();
+    if (fuente === "youtube") return tocarVideo();
+    if (grabada) { sonar().catch(() => {}); return; }
+    if (!Fuera) { if (!enVivo) tocarEnVivo(); return; }
+    if (preparando) return;
+    preparando = true;
+    // El <audio> debe arrancar dentro del clic: empieza con un instante de silencio y luego cambia.
+    pista = document.createElement("audio");
+    pista.loop = true;
+    pista.src = wav(new Float32Array(2400), 24000);
+    pista.play().catch(() => {});
+    document.body.append(pista);
+    grabar().then(url => {
+      preparando = false;
+      grabada = true;
+      pista.src = url;
+      pista.addEventListener("pause", () => { if (activo && fuente === "compuesta") { activo = false; pintar(); } });   // pausada desde fuera
+      pista.addEventListener("play", () => { if (!activo && fuente === "compuesta") { activo = true; pintar(); } });
+      if (activo && fuente === "compuesta") return sonar();
+    }).catch(() => {                                   // no se pudo grabar o reproducir: en directo
+      preparando = false;
+      if (!grabada && activo && fuente === "compuesta" && !enVivo) tocarEnVivo();
+    }).then(pintar);
+  }
+
+  function apagar() {
+    activo = false;
+    aviso = "";
+    callar();
+    setTimeout(() => { if (!activo && ctx) ctx.suspend(); }, 1600);
+  }
+
+  boton.addEventListener("click", () => {
+    activo ? apagar() : encender();
+    pintar();
+  });
+  // Cambiar de música: se recuerda y, si estaba sonando, sigue con la nueva.
+  if (lista) lista.addEventListener("change", () => {
+    const sonaba = activo;
+    callar();
+    fuente = FUENTES.includes(lista.value) ? lista.value : "libre";
+    try { localStorage.setItem("agentes-musica", fuente); } catch (e) {}
+    aviso = "";
+    if (sonaba) encender();
+    pintar();
+  });
+  // Al volver a la página, reactiva el sonido del laboratorio si el navegador lo había dormido.
+  document.addEventListener("visibilitychange", () => {
+    if (ctx && activo && !document.hidden) ctx.resume();
+  });
+  aplicarVolumen();
+  pintar();
+
+  // Sonido del laboratorio: una nota por resultado posible; más probable = más fuerte;
+  // amplitud negativa = una octava más grave.
+  const escala = n => (n === 2 ? [72, 79] : [72, 76, 79, 84]);
+  window.sonido = {
+    estado(est) {
+      if (!activo || !ctx) return;
+      const notas = escala(est.length);
+      est.forEach((a, i) => {
+        const p = a * a;
+        if (p > 0.001) nota(ctx, notas[i] - (a < 0 ? 12 : 0), ctx.currentTime + 0.02 + i * 0.07, 1.2,
+                            0.03 + 0.15 * p, a < 0 ? "triangle" : "sine", 0.01, eco);
+      });
+    },
+    medida(i, total) {
+      if (!activo || !ctx) return;
+      const m = escala(total)[i] + 12;
+      nota(ctx, m, ctx.currentTime + 0.02, 0.9, 0.16, "sine", 0.005, eco);
+      nota(ctx, m + 7, ctx.currentTime + 0.1, 0.9, 0.08, "sine", 0.005, eco);
+    },
+  };
+})();
+</script>
+<script>// Voz que lee las páginas. Usa la voz en español del propio navegador
+// (Web Speech API): no hay archivos de audio ni servicios externos.
+(function () {
+  if (typeof document === "undefined") return;
+  const boton = document.getElementById("voz");
+  if (!boton) return;
+  if (!("speechSynthesis" in window)) { boton.hidden = true; return; }
+
+  let activa = false, voz = null, muda = false;
+  const lista = document.getElementById("voz-cual");
+  const HOMBRE = /ra[uú]l|pablo|jorge|diego|[aá]lvaro|juan|carlos|enrique|miguel|andr[eé]s|(?<!fe)male/i;
+  const recordada = () => { try { return localStorage.getItem("agentes-voz"); } catch (e) { return null; } };
+
+  // Orden: primero las voces de mujer (por nombre), luego por país. Si el usuario eligió una, esa.
+  function elegirVoz() {
+    const voces = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith("es"));
+    const preferida = ["es-mx", "es-us", "es-419", "es-bo", "es-ar", "es-co", "es-es"];
+    const orden = v => {
+      const i = preferida.indexOf(v.lang.toLowerCase().replace("_", "-"));
+      return (HOMBRE.test(v.name) ? 100 : 0) + (i < 0 ? preferida.length : i);
+    };
+    voces.sort((a, b) => orden(a) - orden(b));
+    voz = voces.find(v => v.name === recordada()) || voces[0] || null;
+    if (!lista) return;
+    lista.replaceChildren(...voces.map(v => {
+      const o = document.createElement("option");
+      o.value = v.name;
+      o.textContent = v.name.replace(/^(Microsoft|Google) /, "").replace(/ Online \(Natural\)/, "") +
+        (v.name.includes(v.lang) ? "" : " · " + v.lang);
+      o.selected = v === voz;
+      return o;
+    }));
+    lista.hidden = !activa || voces.length < 2;
+  }
+  elegirVoz();
+  speechSynthesis.addEventListener("voiceschanged", elegirVoz);
+  if (lista) lista.addEventListener("change", () => {
+    try { localStorage.setItem("agentes-voz", lista.value); } catch (e) {}
+    elegirVoz();
+    decir("Esta es la voz elegida.");
+  });
+
+  // Adapta el texto de pantalla para que se lea bien en voz alta.
+  // bits = true en el laboratorio: "01" se lee "cero uno" y no "uno".
+  const SOLO = "(?<![\\d.,])", SIGUE = "(?![.,]?\\d| ve[cz]| %)";
+  const PAR = new RegExp(SOLO + "\\b([01])([01])\\b" + SIGUE, "g");
+  const CERO = new RegExp(SOLO + "\\b0\\b" + SIGUE, "g"), UNO = new RegExp(SOLO + "\\b1\\b" + SIGUE, "g");
+  const paraVoz = (t, bits) => (bits ? t.replace(PAR, "$1 $2").replace(CERO, "cero").replace(UNO, "uno") : t)
+    .replace(/https?:\/\/\S+/g, "enlace en pantalla")
+    .replace(/\|([^|>\s]+)>/g, "ket $1")
+    .replace(/⊗/g, " tensor ").replace(/√/g, "raíz de ").replace(/²/g, " al cuadrado").replace(/†/g, " daga")
+    .replace(/[«»]/g, "")
+    .replace(/·/g, ", ")
+    .replace(/→/g, ", entonces, ")
+    .replace(/f\(x\)/g, "efe de equis")
+    .replace(/\.py\b/g, " punto pai").replace(/\.md\b/g, " punto eme de").replace(/\.jsonl?\b/g, " punto yeison")
+    .replace(/\*/g, " ").replace(/≥/g, " mayor o igual a ").replace(/≤/g, " menor o igual a ")
+    .replace(/\bCNOT\b/g, "ce not")
+    .replace(/\bq0\b/g, "q cero")
+    .replace(/\bq1\b/g, "q uno");
+
+  let pendiente = Promise.resolve();          // termina cuando acaba la frase en curso
+
+  let lectura = 0;
+
+  function decir(texto, bits) {
+    if (!activa || muda || !texto) return (pendiente = Promise.resolve());
+    speechSynthesis.cancel();                 // si pulsan rápido, se queda con lo último
+    const frase = new SpeechSynthesisUtterance(paraVoz(texto, bits));
+    frase.lang = voz ? voz.lang : "es-ES";
+    if (voz) frase.voice = voz;
+    frase.rate = 1.05;
+    pendiente = new Promise(listo => {
+      frase.onend = frase.onerror = listo;
+      setTimeout(listo, 5000 + texto.length * 110);   // por si el navegador no avisa del final
+    });
+    speechSynthesis.speak(frase);
+    return pendiente;
+  }
+
+  // Texto largo: frase por frase (algunos navegadores cortan las frases muy largas).
+  async function leer(texto, bits) {
+    const mia = ++lectura;
+    for (const trozo of texto.split(/(?<=[.!?:;])\s+/)) {
+      if (mia !== lectura || !activa) return;
+      await decir(trozo, bits);
+    }
+  }
+
+  function poner(valor) {
+    activa = valor;
+    boton.setAttribute("aria-pressed", activa);
+    boton.classList.toggle("elegido", activa);
+    if (!activa) speechSynthesis.cancel();
+    if (lista) lista.hidden = !activa || lista.options.length < 2;
+  }
+
+  boton.addEventListener("click", () => {
+    poner(!activa);
+    if (activa) decir("Voz activada. Pulsa Narración guiada y te leo esta página.");
+  });
+  addEventListener("pagehide", () => speechSynthesis.cancel());
+
+  window.narrador = {
+    decir, leer, paraVoz,
+    fin: () => pendiente,
+    activa: () => activa,
+    activar: () => { if (!activa) poner(true); },
+    callar: () => { lectura++; speechSynthesis.cancel(); },
+    silenciar: valor => { muda = valor; if (muda) { lectura++; speechSynthesis.cancel(); } },   // mientras suena la narración grabada
+  };
+})();
+</script>
+<script>// Narración guiada (controles en el menú): lee en voz alta la página que se está viendo, bloque
+// por bloque, resaltando lo que lee. Cuando llega a un simulador, ejecuta su recorrido y sigue.
+//
+// Dos formas de sonar:
+//  - Grabada: si existe audio/<sección>.mp3 (lo crea generar_audio.py) se reproduce ese archivo.
+//    Es audio normal, así que sigue sonando con el celular bloqueado; la página se pone al día
+//    (resaltado y botones del simulador) según el segundo por el que va.
+//  - Voz del navegador: si no hay grabación o el texto cambió desde que se grabó.
+(function () {
+  if (typeof document === "undefined") return;
+  const boton = document.getElementById("narrar");
+  const atras = document.getElementById("narra-atras"), adelante = document.getElementById("narra-adelante");
+  const pausaBoton = document.getElementById("narra-pausa");
+  if (!boton) return;
+  const pausa = ms => new Promise(listo => setTimeout(listo, ms));
+  const N = () => window.narrador;
+  const GRABADO = window.GRABADO || {};
+
+  let activo = false, lista = [], indice = 0, vuelta = 0, simulador = null, cortar = () => {};
+  let pausado = false, reanudar = () => {};
+  let candado = null, pidiendo = false, pausaSola = false;
+  let pista = null, grab = null, marcas = [], labActual = null, hechos = 0, reloj;   // narración grabada
+
+  function textoDe(el) {
+    if (el.tagName === "TR") return [...el.cells].map(c => c.textContent.trim()).filter(Boolean).join(". ");
+    return el.textContent.replace(/\s+/g, " ").trim();
+  }
+
+  // En el laboratorio "10" es un resultado de dos qubits: se lee "uno cero", no "diez".
+  const conBits = el => !!el.closest("#laboratorio");
+
+  function bloques(seccion) {
+    return [...seccion.querySelectorAll("h1,h2,h3,p,li,tr,.lab")].filter(el => {
+      if (el.closest("details,.lab-guia")) return false;
+      if (el.matches(".lab")) return !!el.guia;
+      if (el.closest(".lab")) return false;
+      if (el.parentElement.closest("li,p,tr")) return false;      // ya se lee con su contenedor
+      return textoDe(el).length > 0;
+    });
+  }
+
+  // Huella del texto de una página: si cambia, la grabación ya no corresponde y no se usa.
+  function huella(bloquesDe) {
+    const texto = JSON.stringify(bloquesDe.map(el =>
+      el.matches(".lab") ? el.guia.pasos.map(p => p.di || "#" + p.pulsa) : textoDe(el)));
+    let h = 5381;
+    for (let i = 0; i < texto.length; i++) h = (Math.imul(h, 33) ^ texto.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+
+  // En la grabación no se puede decir un resultado que sale al azar: se dice que se mire la pantalla.
+  function sinAzar(texto) {
+    if (texto.startsWith("100 mediciones"))
+      return "100 mediciones, cada una partiendo de este mismo estado. Mira en la pantalla cuántas veces salió cada resultado.";
+    if (texto.includes("al azar"))
+      return "Salió un resultado al azar: míralo en la pantalla. El estado quedó en ese valor y la superposición se perdió.";
+    return texto;
+  }
+
+  // Guion completo para grabar (lo usa generar_audio.py abriendo la página con ?guion).
+  function guion() {
+    const decir = (t, bits) => (N() ? N().paraVoz(t, bits) : t);
+    const todo = {};
+    document.querySelectorAll("main > section").forEach(seccion => {
+      const bs = bloques(seccion);
+      todo[seccion.id] = { h: huella(bs), clips: bs.map(el => {
+        if (!el.matches(".lab")) return decir(textoDe(el), conBits(el));
+        el.guia.reiniciar();
+        const pasos = el.guia.pasos.map((p, k) => {
+          if (p.di) return decir(p.di, true);
+          el.guia.aplicar(k);
+          return decir(sinAzar(el.querySelector(".lab-msg").textContent), true);
+        });
+        el.guia.reiniciar();
+        return pasos;
+      }) };
+    });
+    return todo;
+  }
+  if (/[?&]guion\b/.test(location.search)) {
+    const caja = document.createElement("pre");
+    caja.id = "guion";
+    caja.textContent = JSON.stringify(guion());
+    document.body.append(caja);
+    return;
+  }
+
+  // Con la voz del navegador, pide al celular que no apague la pantalla: bloqueada, se corta.
+  // (Solo funciona en páginas https.) Con la narración grabada no hace falta.
+  function vigilia() {
+    const hace = activo && !grab && !pausado && !document.hidden;
+    if (!hace) {
+      if (candado) { candado.release().catch(() => {}); candado = null; }
+    } else if (!candado && !pidiendo && navigator.wakeLock) {
+      pidiendo = true;
+      navigator.wakeLock.request("screen").then(c => {
+        pidiendo = false;
+        candado = c;
+        c.addEventListener("release", () => { if (candado === c) candado = null; });
+        vigilia();                    // por si se detuvo mientras se pedía
+      }, () => { pidiendo = false; });
+    }
+  }
+
+  function limpiar() {
+    document.querySelectorAll(".leyendo").forEach(el => el.classList.remove("leyendo"));
+    if (simulador) { simulador.guia.detener(); simulador = null; }
+  }
+
+  function pintar() {
+    window.rotular(boton, activo ? "stop" : "play", activo ? "Detener narración" : "Narración guiada");
+    boton.classList.toggle("elegido", activo);
+    boton.setAttribute("aria-pressed", activo);
+    atras.disabled = adelante.disabled = pausaBoton.disabled = !activo;
+    window.rotular(pausaBoton, pausado ? "play" : "pausa", pausado ? "Continuar" : "Pausa");
+    pausaBoton.setAttribute("aria-label", pausado ? "Continuar" : "Pausa");
+    pausaBoton.classList.toggle("elegido", pausado);
+    pausaBoton.setAttribute("aria-pressed", pausado);
+    vigilia();
+  }
+
+  // Deja marcado (sin leer) el bloque donde está la narración.
+  function marcar() {
+    const el = lista[indice];
+    if (!el) return;
+    if (!el.matches(".lab")) el.classList.add("leyendo");
+    el.scrollIntoView({ behavior: "smooth", block: el.matches(".lab") ? "start" : "center" });
+  }
+
+  // ---------- Narración grabada ----------
+  const inicioDe = b => (Array.isArray(b) ? b[0] : b);
+
+  // Pone la página al día con el segundo por el que va el audio.
+  function sincronizar() {
+    if (!activo || !grab) return;
+    const t = pista.currentTime + 0.05;
+    let i = 0;
+    while (i + 1 < grab.b.length && inicioDe(grab.b[i + 1]) <= t) i++;
+    const el = lista[i], esLab = el.matches(".lab");
+    if (i !== indice) {
+      document.querySelectorAll(".leyendo").forEach(x => x.classList.remove("leyendo"));
+      indice = i;
+      if (!esLab) el.classList.add("leyendo");
+      el.scrollIntoView({ behavior: "smooth", block: esLab ? "start" : "center" });
+    }
+    if (esLab) {
+      const tiempos = grab.b[i];
+      let k = 0;
+      while (k < tiempos.length && tiempos[k] <= t) k++;
+      if (labActual !== el || k < hechos) { el.guia.reiniciar(); labActual = el; hechos = 0; }
+      while (hechos < k) el.guia.aplicar(hechos++);
+    }
+  }
+
+  function soltarGrabado() {
+    clearInterval(reloj);
+    if (pista) pista.pause();
+    if (N()) N().silenciar(false);
+    grab = null;
+    labActual = null;
+  }
+
+  // Si el archivo no está o no se puede reproducir, sigue con la voz del navegador.
+  function alFallar(id) {
+    if (!activo || !grab) return;
+    delete GRABADO[id];
+    soltarGrabado();
+    limpiar();
+    indice = 0;
+    correrVoz();
+  }
+
+  function correrGrabado(id) {
+    grab = GRABADO[id];
+    indice = -1;
+    labActual = null;
+    marcas = [];                                       // puntos a los que saltan Atrás y Adelante
+    grab.b.forEach((b, i) => {
+      if (!Array.isArray(b)) marcas.push(b);
+      else b.forEach((t, k) => { if (k === 0 || lista[i].guia.pasos[k].di) marcas.push(t); });
+    });
+    if (!pista) {
+      pista = document.createElement("audio");
+      pista.preload = "auto";
+      document.body.append(pista);
+      pista.addEventListener("timeupdate", sincronizar);
+      pista.addEventListener("ended", detener);
+      pista.addEventListener("error", () => alFallar(pista.dataset.seccion));
+      // Pausa o reanudación hechas desde fuera (pantalla de bloqueo, auriculares).
+      pista.addEventListener("pause", () => { if (activo && grab && !pausado && !pista.ended) { pausado = true; pintar(); } });
+      pista.addEventListener("play", () => { if (activo && grab && pausado) { pausado = false; pintar(); } });
+    }
+    if (N()) N().silenciar(true);                      // los botones del simulador no hablan encima
+    pista.dataset.seccion = id;
+    if (pista.getAttribute("src") !== grab.a) pista.src = grab.a;
+    else pista.currentTime = 0;
+    pista.play().catch(e => { if (e && e.name !== "AbortError") alFallar(id); });
+    if ("mediaSession" in navigator && window.MediaMetadata) {
+      const titulo = lista[0] ? textoDe(lista[0]) : "Narración";
+      navigator.mediaSession.metadata = new MediaMetadata({ title: titulo, artist: "Agentes para desarrollo" });
+    }
+    reloj = setInterval(sincronizar, 200);
+    sincronizar();
+  }
+
+  // ---------- Controles ----------
+  function alternarPausa() {
+    if (!activo) return;
+    pausado = !pausado;
+    if (grab) {                       // la grabación continúa en el mismo segundo
+      pausado ? pista.pause() : pista.play().catch(() => {});
+    } else if (pausado) {
+      vuelta++;                       // corta el bloque en curso; al continuar se repite desde su inicio
+      if (N()) N().callar();
+      limpiar();
+      cortar();
+      marcar();
+    } else {
+      limpiar();
+      reanudar();
+    }
+    pintar();
+  }
+
+  function detener() {
+    if (!activo) return;
+    activo = false;
+    pausado = false;
+    pausaSola = false;
+    if (grab) soltarGrabado();
+    reanudar();
+    vuelta++;
+    if (N()) N().callar();
+    limpiar();
+    cortar();
+    pintar();
+    if (window.detenerGuia === detener) window.detenerGuia = null;
+  }
+
+  function saltar(cuanto) {
+    if (!activo) return;
+    if (grab) {
+      const t = pista.currentTime;
+      const destino = cuanto > 0 ? marcas.find(m => m > t + 0.1)
+                                 : [...marcas].reverse().find(m => m < t - 2) || 0;
+      if (destino == null) { detener(); return; }
+      pista.currentTime = destino;
+      sincronizar();
+      return;
+    }
+    indice = Math.max(0, indice + cuanto);
+    vuelta++;                         // invalida el bloque en curso
+    if (N()) N().callar();
+    limpiar();
+    cortar();
+    if (pausado) marcar();
+  }
+
+  async function correrVoz() {
+    if (N()) N().activar();
+    pintar();
+    while (activo && indice < lista.length) {
+      if (pausado) { await new Promise(listo => (reanudar = listo)); continue; }
+      const el = lista[indice], mia = ++vuelta;
+      const corte = new Promise(listo => (cortar = listo));
+      let trabajo;
+      if (el.matches(".lab")) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        simulador = el;
+        trabajo = el.guia.correr(true).then(() => pausa(700));
+      } else {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add("leyendo");
+        const texto = textoDe(el);
+        trabajo = Promise.all([N() ? N().leer(texto, conBits(el)) : Promise.resolve(),
+          pausa(N() && N().activa() ? 350 : Math.max(1500, texto.length * 55))]);
+      }
+      await Promise.race([trabajo, corte]);
+      if (mia !== vuelta) continue;   // saltaron o detuvieron: el índice ya está donde debe
+      el.classList.remove("leyendo");
+      simulador = null;
+      indice++;
+    }
+    if (activo && !grab) detener();
+  }
+
+  function correr() {
+    if (window.detenerGuia) window.detenerGuia();
+    const seccion = document.querySelector("main > section.visible") || document.querySelector("main > section");
+    lista = bloques(seccion);
+    indice = 0;
+    activo = true;
+    window.detenerGuia = detener;
+    const g = GRABADO[seccion.id];
+    if (g && g.b.length === lista.length && g.h === huella(lista)) correrGrabado(seccion.id);
+    pintar();
+    if (!grab) correrVoz();
+  }
+
+  boton.addEventListener("click", () => (activo ? detener() : correr()));
+  atras.addEventListener("click", () => saltar(-1));
+  pausaBoton.addEventListener("click", () => { pausaSola = false; alternarPausa(); });
+  adelante.addEventListener("click", () => saltar(1));
+  // Con la voz del navegador, si bloquean el celular o cambian de aplicación la voz se corta:
+  // se pausa sola en ese párrafo y continúa al volver. La grabación sigue sonando.
+  document.addEventListener("visibilitychange", () => {
+    if (!activo) return;
+    if (grab) { if (!document.hidden) sincronizar(); return; }
+    if (document.hidden && !pausado) { pausaSola = true; alternarPausa(); }
+    else if (!document.hidden && pausado && pausaSola) { pausaSola = false; alternarPausa(); }
+    else vigilia();
+  });
+  addEventListener("hashchange", detener);
+  pintar();
+})();
+</script>
+<script>// Temporizador de estudio: bloques cortos con una meta, descanso de 5 minutos y consejos para no
+// adormecerse. El botón del menú abre y cierra el panel; con el reloj en marcha, el botón muestra
+// el tiempo que falta. Todo se guarda en el navegador: si se recarga la página, el reloj sigue.
+(function () {
+  if (typeof document === "undefined") return;
+  const $ = id => document.getElementById(id);
+  const boton = $("estudio"), caja = $("estudio-caja");
+  if (!boton || !caja) return;
+  const reloj = $("estudio-reloj"), rotulo = $("estudio-fase"), meta = $("estudio-meta"), largo = $("estudio-largo");
+  const accion = $("estudio-accion"), parar = $("estudio-parar"), consejo = $("estudio-consejo"), cuenta = $("estudio-cuenta");
+
+  const DESCANSO = 5, CLAVE = "agentes-estudio", TITULO = document.title;
+  const CONSEJOS = [
+    "Lee un párrafo, tapa la pantalla y explícalo con tus palabras.",
+    "Antes de ver un resultado, intenta adivinarlo.",
+    "¿Bostezas? El paso es muy grande: vuelve a algo más simple.",
+    "Haz algo con las manos: ejecuta el agente o avanza en la práctica.",
+    "Falta poco. Piensa qué frase dirás al terminar.",
+  ];
+  // fase: "quieto", "estudio", "descanso" o "listo" (terminó el descanso y espera otro bloque).
+  let e = { fase: "quieto", fin: 0, resto: 0, pausado: false, minutos: 20, meta: "", dia: "", bloques: 0 };
+  let abierta = false, tictac = null, ctx = null;
+
+  const hoy = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch (x) {} };
+  try { e = Object.assign(e, JSON.parse(localStorage.getItem(CLAVE) || "{}")); } catch (x) {}
+  if (![10, 20, 25].includes(e.minutos)) e.minutos = 20;
+  if (!["quieto", "estudio", "descanso", "listo"].includes(e.fase)) e.fase = "quieto";
+  meta.value = e.meta || "";
+  largo.value = e.minutos;
+
+  const enMarcha = () => e.fase === "estudio" || e.fase === "descanso";
+  const falta = () => (e.pausado ? e.resto : Math.max(0, e.fin - Date.now()));
+  const total = () => (e.fase === "descanso" ? DESCANSO : e.minutos) * 60000;
+  const texto = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+  // Aviso suave de tres notas (y vibración en el celular) al terminar un bloque o un descanso.
+  function avisar() {
+    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (x) {}
+    if (!ctx) return;
+    ctx.resume();
+    [72, 76, 79].forEach((m, i) => {
+      const osc = ctx.createOscillator(), gan = ctx.createGain(), t = ctx.currentTime + 0.05 + i * 0.28;
+      osc.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+      gan.gain.setValueAtTime(0.0001, t);
+      gan.gain.linearRampToValueAtTime(0.25, t + 0.02);
+      gan.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      osc.connect(gan); gan.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 1);
+    });
+  }
+
+  function empezar(fase) {
+    e.fase = fase;
+    e.pausado = false;
+    e.fin = Date.now() + total();
+  }
+
+  function pintar() {
+    const marcha = enMarcha(), ms = marcha ? falta() : e.minutos * 60000;
+    reloj.textContent = texto(ms);
+    rotulo.textContent = e.pausado ? "En pausa" : e.fase === "estudio" ? "Estudio" : e.fase === "descanso" ? "Descanso" : "Listo para empezar";
+    window.rotular(boton, "reloj", marcha ? texto(ms) : "Estudiar");
+    boton.classList.toggle("elegido", marcha);
+    boton.classList.toggle("quieto", !marcha);
+    boton.setAttribute("aria-expanded", abierta);
+    caja.hidden = !abierta;
+    accion.textContent = !marcha ? (e.fase === "listo" ? "Empezar otro bloque" : "Empezar") : e.pausado ? "Seguir" : "Pausa";
+    parar.hidden = !marcha;
+    largo.disabled = marcha;
+    if (e.fase === "estudio")
+      consejo.textContent = CONSEJOS[Math.floor((total() - ms) / 300000) % CONSEJOS.length];
+    else if (e.fase === "descanso")
+      consejo.textContent = "Bloque terminado. Di en voz alta, en una frase, qué aprendiste. Ahora párate, toma agua y deja el celular.";
+    else if (e.fase === "listo")
+      consejo.textContent = "Se acabó el descanso. Escribe la meta del siguiente bloque y empieza.";
+    else consejo.textContent = "Escribe una meta pequeña y empieza. Estudia sentado derecho o de pie, con agua cerca.";
+    cuenta.textContent = "Bloques de hoy: " + e.bloques;
+    document.title = marcha ? texto(ms) + " · " + (e.fase === "estudio" ? "Estudio" : "Descanso") + " — " + TITULO : TITULO;
+  }
+
+  function tic() {
+    if (e.dia !== hoy()) { e.dia = hoy(); e.bloques = 0; guardar(); }
+    if (enMarcha() && !e.pausado && falta() <= 0) {
+      if (e.fase === "estudio") { e.bloques++; empezar("descanso"); }   // el descanso empieza solo
+      else e.fase = "listo";                                            // el estudio no: espera a la persona
+      abierta = true;
+      guardar();
+      avisar();
+    }
+    if (enMarcha() && !e.pausado) { if (!tictac) tictac = setInterval(tic, 500); }
+    else { clearInterval(tictac); tictac = null; }
+    pintar();
+  }
+
+  boton.addEventListener("click", () => { abierta = !abierta; pintar(); });
+  accion.addEventListener("click", () => {
+    const Contexto = window.AudioContext || window.webkitAudioContext;
+    if (!ctx && Contexto) ctx = new Contexto();          // se crea dentro de un clic para que pueda sonar después
+    if (!enMarcha()) empezar("estudio");
+    else if (e.pausado) { e.pausado = false; e.fin = Date.now() + e.resto; }
+    else { e.resto = falta(); e.pausado = true; }
+    guardar();
+    tic();
+  });
+  parar.addEventListener("click", () => { e.fase = "quieto"; e.pausado = false; guardar(); tic(); });
+  meta.addEventListener("input", () => { e.meta = meta.value; guardar(); });
+  largo.addEventListener("change", () => { e.minutos = parseInt(largo.value, 10) || 20; guardar(); pintar(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tic(); });
+  tic();
+})();
+</script>
+</body>
+</html>

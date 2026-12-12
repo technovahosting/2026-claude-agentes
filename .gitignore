@@ -4,3 +4,4 @@ __pycache__/
 # Proyectos de práctica: cada quien crea los suyos
 practica/*
 !practica/README.md
+.cache-voz/
