@@ -18,7 +18,7 @@ implementación y pruebas) con control humano, usando un modelo local (Ollama) y
 | `plantillas/` | Listas de revisión por fase y plantilla de pedido |
 | `generar_html.py` | Plantilla, estilos y menú; une todo en `index.html` (un solo archivo generado: no se edita a mano) |
 | `voz.js`, `narracion.js` | Narración guiada (atrás, pausa, adelante). Usa el audio grabado de `audio/` si existe y el texto no cambió; si no, la voz del navegador |
-| `generar_audio.py`, `audio/` | Graba la narración con edge-tts (envía el texto de las lecciones a ese servicio). Todavía no se grabó: no hay `audio/` |
+| `generar_audio.py`, `audio/` | Graba la narración con edge-tts (envía el texto de las lecciones a ese servicio).Voz `es-MX-DaliaNeural`. Si cambia un texto narrado: `python generar_audio.py` y subir `audio/` (caché en `.cache-voz/`, que no se sube) |
 | `musica.js`, `musica/` | Música opcional: pistas libres (CC BY 4.0, ver `musica/CREDITOS.md`), música generada o YouTube |
 | `estudio.js` | Temporizador de estudio (botón «Estudiar») |
 | `practica/` | Proyectos de práctica (su contenido no se versiona, salvo el `README.md`) |
